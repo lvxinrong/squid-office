@@ -1,0 +1,48 @@
+/* 界面设计令牌：深暖调、克制对比，长时间阅读不刺眼。 */
+
+:root {
+  --sq-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+
+  /* 底色与层次 */
+  --sq-bg: #15120f;
+  --sq-surface: #1b1815;
+  --sq-surface-raised: #231f1a;
+  --sq-surface-sunken: #161311;
+  --sq-border: #2e2822;
+  --sq-border-strong: #443b32;
+
+  /* 文字 */
+  --sq-text: #ece3d3;
+  --sq-text-dim: #a89c88;
+  --sq-text-faint: #8f8373;
+
+  /* 强调色：琥珀，只用在选中、焦点和发送上 */
+  --sq-accent: #d9a441;
+  --sq-accent-dim: #8f6c2c;
+  --sq-accent-wash: rgb(217 164 65 / 12%);
+  --sq-accent-line: rgb(217 164 65 / 30%);
+
+  /* 对话气泡 */
+  --sq-bubble-in: #24201b;
+  --sq-bubble-out: #2b2318;
+  --sq-bubble-out-border: #4b3c23;
+
+  /* 状态点 */
+  --sq-state-working: #d9a441;
+  --sq-state-waiting: #d9825f;
+  --sq-state-walking: #a89c88;
+  --sq-state-idle: #6f675d;
+  --sq-state-unknown: #8a7fa0;
+
+  /* 尺寸 */
+  --sq-status-height: 40px;
+  --sq-panel-width: 400px;
+  --sq-panel-width-narrow: 340px;
+  --sq-panel-width-compact: 300px;
+  --sq-panel-rail: 64px;
+  --sq-avatar: 48px;
+  --sq-avatar-small: 24px;
+  --sq-radius: 10px;
+  --sq-radius-sm: 6px;
+}

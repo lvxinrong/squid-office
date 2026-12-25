@@ -1,0 +1,69 @@
+/* 应用外壳：顶部状态栏、左侧像素办公室、右侧对话面板。
+   技术负责人可以在 App.tsx 里直接用这组类名，也可以按自己的结构复用组件样式。 */
+
+/* 页面骨架：让外壳能撑满窗口。bootstrap.css 里有同样的规则，这里不依赖它。 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.office-shell {
+  display: grid;
+  grid-template-rows: var(--sq-status-height) minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--sq-bg);
+  color: var(--sq-text);
+  font-family: var(--sq-font);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.office-shell__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.office-shell__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sq-bg);
+}
+
+/* 舞台宿主由 OfficeStage 组件创建，这里只负责让它铺满容器。 */
+.office-shell__stage .office-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.office-stage canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.office-stage__error {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 12px;
+  border: 1px solid var(--sq-border-strong);
+  border-radius: var(--sq-radius-sm);
+  background: var(--sq-surface);
+  color: var(--sq-text-dim);
+  font-size: 13px;
+}

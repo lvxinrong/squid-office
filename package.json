@@ -1,0 +1,38 @@
+{
+  "name": "squid-office",
+  "productName": "乌贼研究院",
+  "version": "0.0.0-alpha.0",
+  "private": true,
+  "description": "属于个人的 AI 研究院桌面应用",
+  "main": "out/main/index.js",
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc -b",
+    "build": "pnpm typecheck && electron-vite build",
+    "preview": "electron-vite preview"
+  },
+  "dependencies": {
+    "pixi.js": "8.24.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-vite": "6.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  }
+}

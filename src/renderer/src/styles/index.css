@@ -1,0 +1,6 @@
+/* 界面样式入口：技术负责人在 App.tsx 或 main.tsx 里导入一次即可。 */
+
+@import "./tokens.css";
+@import "./shell.css";
+@import "./status-bar.css";
+@import "./conversation-panel.css";

@@ -1,0 +1,79 @@
+/* 顶部状态栏：院名、在岗人数、数据来源和时钟。 */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--sq-status-height);
+  padding: 0 14px;
+  background: var(--sq-surface);
+  border-bottom: 1px solid var(--sq-border);
+  color: var(--sq-text-dim);
+  font-family: var(--sq-font);
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+}
+
+.status-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.status-bar__mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.status-bar__name {
+  color: var(--sq-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.status-bar__facts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.status-bar__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-bar__mode {
+  padding: 4px 8px;
+  border: 1px solid var(--sq-border-strong);
+  border-radius: var(--sq-radius-sm);
+  color: var(--sq-text-dim);
+  font-size: 12px;
+}
+
+.status-bar__clock {
+  min-width: 40px;
+  color: var(--sq-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .status-bar {
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .status-bar__facts {
+    gap: 8px;
+  }
+}

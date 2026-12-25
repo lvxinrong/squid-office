@@ -1,0 +1,3766 @@
+{
+  "version": 1,
+  "sprites": {
+    "floor-wood-0": {
+      "file": "floor-wood-0.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-1": {
+      "file": "floor-wood-1.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-2": {
+      "file": "floor-wood-2.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-3": {
+      "file": "floor-wood-3.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-4": {
+      "file": "floor-wood-4.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-5": {
+      "file": "floor-wood-5.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-6": {
+      "file": "floor-wood-6.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-wood-7": {
+      "file": "floor-wood-7.png",
+      "width": 64,
+      "height": 32,
+      "kind": "floor",
+      "origin": [
+        32,
+        16
+      ]
+    },
+    "floor-edge-left": {
+      "file": "floor-edge-left.png",
+      "width": 80,
+      "height": 144,
+      "kind": "floor-edge",
+      "origin": [
+        40,
+        144
+      ]
+    },
+    "floor-edge-right": {
+      "file": "floor-edge-right.png",
+      "width": 80,
+      "height": 144,
+      "kind": "floor-edge",
+      "origin": [
+        40,
+        144
+      ]
+    },
+    "wall-left": {
+      "file": "wall-left.png",
+      "width": 64,
+      "height": 128,
+      "kind": "wall-tile",
+      "tall": 96,
+      "origin": [
+        32,
+        120
+      ],
+      "wallSide": "left"
+    },
+    "wall-right": {
+      "file": "wall-right.png",
+      "width": 64,
+      "height": 128,
+      "kind": "wall-tile",
+      "tall": 96,
+      "origin": [
+        32,
+        120
+      ],
+      "wallSide": "right"
+    },
+    "wall-left-end": {
+      "file": "wall-left-end.png",
+      "width": 64,
+      "height": 128,
+      "kind": "wall-tile",
+      "tall": 96,
+      "origin": [
+        32,
+        120
+      ],
+      "wallSide": "left"
+    },
+    "wall-right-end": {
+      "file": "wall-right-end.png",
+      "width": 64,
+      "height": 128,
+      "kind": "wall-tile",
+      "tall": 96,
+      "origin": [
+        32,
+        120
+      ],
+      "wallSide": "right"
+    },
+    "window": {
+      "file": "window.png",
+      "width": 96,
+      "height": 144,
+      "kind": "wall",
+      "tall": 86,
+      "origin": [
+        48,
+        136
+      ],
+      "wallSide": "left"
+    },
+    "window-right": {
+      "file": "window-right.png",
+      "width": 96,
+      "height": 144,
+      "kind": "wall",
+      "tall": 86,
+      "origin": [
+        48,
+        136
+      ],
+      "wallSide": "right"
+    },
+    "window-b": {
+      "file": "window-b.png",
+      "width": 96,
+      "height": 144,
+      "kind": "wall",
+      "tall": 86,
+      "origin": [
+        48,
+        136
+      ],
+      "wallSide": "left"
+    },
+    "window-b-right": {
+      "file": "window-b-right.png",
+      "width": 96,
+      "height": 144,
+      "kind": "wall",
+      "tall": 86,
+      "origin": [
+        48,
+        136
+      ],
+      "wallSide": "right"
+    },
+    "fx-window-light": {
+      "file": "fx-window-light.png",
+      "width": 128,
+      "height": 80,
+      "kind": "fx",
+      "origin": [
+        64,
+        24
+      ]
+    },
+    "whiteboard": {
+      "file": "whiteboard.png",
+      "width": 96,
+      "height": 128,
+      "kind": "wall",
+      "tall": 78,
+      "origin": [
+        48,
+        120
+      ],
+      "wallSide": "left"
+    },
+    "whiteboard-right": {
+      "file": "whiteboard-right.png",
+      "width": 96,
+      "height": 128,
+      "kind": "wall",
+      "tall": 78,
+      "origin": [
+        48,
+        120
+      ],
+      "wallSide": "right"
+    },
+    "door": {
+      "file": "door.png",
+      "width": 60,
+      "height": 96,
+      "kind": "wall",
+      "tall": 68,
+      "origin": [
+        30,
+        88
+      ],
+      "wallSide": "left"
+    },
+    "door-right": {
+      "file": "door-right.png",
+      "width": 60,
+      "height": 96,
+      "kind": "wall",
+      "tall": 68,
+      "origin": [
+        30,
+        88
+      ],
+      "wallSide": "right"
+    },
+    "wall-clock": {
+      "file": "wall-clock.png",
+      "width": 48,
+      "height": 96,
+      "kind": "wall",
+      "tall": 76,
+      "origin": [
+        24,
+        88
+      ],
+      "wallSide": "left"
+    },
+    "wall-clock-right": {
+      "file": "wall-clock-right.png",
+      "width": 48,
+      "height": 96,
+      "kind": "wall",
+      "tall": 76,
+      "origin": [
+        24,
+        88
+      ],
+      "wallSide": "right"
+    },
+    "decoration-squid-poster": {
+      "file": "decoration-squid-poster.png",
+      "width": 56,
+      "height": 112,
+      "kind": "wall",
+      "tall": 80,
+      "origin": [
+        28,
+        104
+      ],
+      "wallSide": "left"
+    },
+    "decoration-squid-poster-right": {
+      "file": "decoration-squid-poster-right.png",
+      "width": 56,
+      "height": 112,
+      "kind": "wall",
+      "tall": 80,
+      "origin": [
+        28,
+        104
+      ],
+      "wallSide": "right"
+    },
+    "shadow-desk-assistant": {
+      "file": "shadow-desk-assistant.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-assistant": {
+      "file": "desk-assistant.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "rotations": {
+        "0": "desk-assistant",
+        "90": "desk-assistant-r90",
+        "180": "desk-assistant-r180",
+        "270": "desk-assistant-r270"
+      },
+      "shadow": "shadow-desk-assistant"
+    },
+    "shadow-desk-assistant-r90": {
+      "file": "shadow-desk-assistant-r90.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-assistant-r90": {
+      "file": "desk-assistant-r90.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-assistant-r90"
+    },
+    "shadow-desk-assistant-r180": {
+      "file": "shadow-desk-assistant-r180.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-assistant-r180": {
+      "file": "desk-assistant-r180.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-assistant-r180"
+    },
+    "shadow-desk-assistant-r270": {
+      "file": "shadow-desk-assistant-r270.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-assistant-r270": {
+      "file": "desk-assistant-r270.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-assistant-r270"
+    },
+    "shadow-desk-researcher": {
+      "file": "shadow-desk-researcher.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-researcher": {
+      "file": "desk-researcher.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "rotations": {
+        "0": "desk-researcher",
+        "90": "desk-researcher-r90",
+        "180": "desk-researcher-r180",
+        "270": "desk-researcher-r270"
+      },
+      "shadow": "shadow-desk-researcher"
+    },
+    "shadow-desk-researcher-r90": {
+      "file": "shadow-desk-researcher-r90.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-researcher-r90": {
+      "file": "desk-researcher-r90.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-researcher-r90"
+    },
+    "shadow-desk-researcher-r180": {
+      "file": "shadow-desk-researcher-r180.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-researcher-r180": {
+      "file": "desk-researcher-r180.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-researcher-r180"
+    },
+    "shadow-desk-researcher-r270": {
+      "file": "shadow-desk-researcher-r270.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-researcher-r270": {
+      "file": "desk-researcher-r270.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-researcher-r270"
+    },
+    "shadow-desk-reviewer": {
+      "file": "shadow-desk-reviewer.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-reviewer": {
+      "file": "desk-reviewer.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "rotations": {
+        "0": "desk-reviewer",
+        "90": "desk-reviewer-r90",
+        "180": "desk-reviewer-r180",
+        "270": "desk-reviewer-r270"
+      },
+      "shadow": "shadow-desk-reviewer"
+    },
+    "shadow-desk-reviewer-r90": {
+      "file": "shadow-desk-reviewer-r90.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-reviewer-r90": {
+      "file": "desk-reviewer-r90.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-reviewer-r90"
+    },
+    "shadow-desk-reviewer-r180": {
+      "file": "shadow-desk-reviewer-r180.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-reviewer-r180": {
+      "file": "desk-reviewer-r180.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-reviewer-r180"
+    },
+    "shadow-desk-reviewer-r270": {
+      "file": "shadow-desk-reviewer-r270.png",
+      "width": 126,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        63,
+        58
+      ]
+    },
+    "desk-reviewer-r270": {
+      "file": "desk-reviewer-r270.png",
+      "width": 112,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 46,
+      "surface": 20,
+      "origin": [
+        56,
+        112
+      ],
+      "shadow": "shadow-desk-reviewer-r270"
+    },
+    "shadow-chair-office": {
+      "file": "shadow-chair-office.png",
+      "width": 100,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        50,
+        41
+      ]
+    },
+    "chair-office": {
+      "file": "chair-office.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "back": "chair-office-back",
+      "origin": [
+        40,
+        80
+      ],
+      "rotations": {
+        "0": "chair-office",
+        "90": "chair-office-r90",
+        "180": "chair-office-r180",
+        "270": "chair-office-r270"
+      },
+      "shadow": "shadow-chair-office"
+    },
+    "shadow-chair-office-r90": {
+      "file": "shadow-chair-office-r90.png",
+      "width": 100,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        50,
+        41
+      ]
+    },
+    "chair-office-r90": {
+      "file": "chair-office-r90.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "back": "chair-office-back-r90",
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-chair-office-r90"
+    },
+    "shadow-chair-office-r180": {
+      "file": "shadow-chair-office-r180.png",
+      "width": 100,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        50,
+        41
+      ]
+    },
+    "chair-office-r180": {
+      "file": "chair-office-r180.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "back": "chair-office-back-r180",
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-chair-office-r180"
+    },
+    "shadow-chair-office-r270": {
+      "file": "shadow-chair-office-r270.png",
+      "width": 100,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        50,
+        41
+      ]
+    },
+    "chair-office-r270": {
+      "file": "chair-office-r270.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "back": "chair-office-back-r270",
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-chair-office-r270"
+    },
+    "chair-office-back": {
+      "file": "chair-office-back.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "origin": [
+        40,
+        80
+      ],
+      "rotations": {
+        "0": "chair-office-back",
+        "90": "chair-office-back-r90",
+        "180": "chair-office-back-r180",
+        "270": "chair-office-back-r270"
+      }
+    },
+    "chair-office-back-r90": {
+      "file": "chair-office-back-r90.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "origin": [
+        40,
+        80
+      ]
+    },
+    "chair-office-back-r180": {
+      "file": "chair-office-back-r180.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "origin": [
+        40,
+        80
+      ]
+    },
+    "chair-office-back-r270": {
+      "file": "chair-office-back-r270.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "origin": [
+        40,
+        80
+      ]
+    },
+    "shadow-sofa": {
+      "file": "shadow-sofa.png",
+      "width": 132,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        66,
+        57
+      ]
+    },
+    "sofa": {
+      "file": "sofa.png",
+      "width": 112,
+      "height": 144,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 34,
+      "surface": 14,
+      "origin": [
+        56,
+        96
+      ],
+      "rotations": {
+        "0": "sofa",
+        "90": "sofa-r90",
+        "180": "sofa-r180",
+        "270": "sofa-r270"
+      },
+      "shadow": "shadow-sofa"
+    },
+    "shadow-sofa-r90": {
+      "file": "shadow-sofa-r90.png",
+      "width": 132,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        66,
+        57
+      ]
+    },
+    "sofa-r90": {
+      "file": "sofa-r90.png",
+      "width": 112,
+      "height": 144,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 34,
+      "surface": 14,
+      "origin": [
+        56,
+        96
+      ],
+      "shadow": "shadow-sofa-r90"
+    },
+    "shadow-sofa-r180": {
+      "file": "shadow-sofa-r180.png",
+      "width": 132,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        66,
+        57
+      ]
+    },
+    "sofa-r180": {
+      "file": "sofa-r180.png",
+      "width": 112,
+      "height": 144,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 34,
+      "surface": 14,
+      "origin": [
+        56,
+        96
+      ],
+      "shadow": "shadow-sofa-r180"
+    },
+    "shadow-sofa-r270": {
+      "file": "shadow-sofa-r270.png",
+      "width": 132,
+      "height": 112,
+      "kind": "shadow",
+      "origin": [
+        66,
+        57
+      ]
+    },
+    "sofa-r270": {
+      "file": "sofa-r270.png",
+      "width": 112,
+      "height": 144,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 34,
+      "surface": 14,
+      "origin": [
+        56,
+        96
+      ],
+      "shadow": "shadow-sofa-r270"
+    },
+    "shadow-bookshelf": {
+      "file": "shadow-bookshelf.png",
+      "width": 168,
+      "height": 144,
+      "kind": "shadow",
+      "origin": [
+        84,
+        72
+      ]
+    },
+    "bookshelf": {
+      "file": "bookshelf.png",
+      "width": 144,
+      "height": 224,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        3
+      ],
+      "tall": 80,
+      "origin": [
+        72,
+        160
+      ],
+      "rotations": {
+        "0": "bookshelf",
+        "90": "bookshelf-r90",
+        "180": "bookshelf-r180",
+        "270": "bookshelf-r270"
+      },
+      "shadow": "shadow-bookshelf"
+    },
+    "shadow-bookshelf-r90": {
+      "file": "shadow-bookshelf-r90.png",
+      "width": 168,
+      "height": 144,
+      "kind": "shadow",
+      "origin": [
+        84,
+        72
+      ]
+    },
+    "bookshelf-r90": {
+      "file": "bookshelf-r90.png",
+      "width": 144,
+      "height": 224,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        3
+      ],
+      "tall": 80,
+      "origin": [
+        72,
+        160
+      ],
+      "shadow": "shadow-bookshelf-r90"
+    },
+    "shadow-bookshelf-r180": {
+      "file": "shadow-bookshelf-r180.png",
+      "width": 168,
+      "height": 144,
+      "kind": "shadow",
+      "origin": [
+        84,
+        72
+      ]
+    },
+    "bookshelf-r180": {
+      "file": "bookshelf-r180.png",
+      "width": 144,
+      "height": 224,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        3
+      ],
+      "tall": 80,
+      "origin": [
+        72,
+        160
+      ],
+      "shadow": "shadow-bookshelf-r180"
+    },
+    "shadow-bookshelf-r270": {
+      "file": "shadow-bookshelf-r270.png",
+      "width": 168,
+      "height": 144,
+      "kind": "shadow",
+      "origin": [
+        84,
+        72
+      ]
+    },
+    "bookshelf-r270": {
+      "file": "bookshelf-r270.png",
+      "width": 144,
+      "height": 224,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        3
+      ],
+      "tall": 80,
+      "origin": [
+        72,
+        160
+      ],
+      "shadow": "shadow-bookshelf-r270"
+    },
+    "shadow-bookshelf-tall": {
+      "file": "shadow-bookshelf-tall.png",
+      "width": 160,
+      "height": 128,
+      "kind": "shadow",
+      "origin": [
+        80,
+        66
+      ]
+    },
+    "bookshelf-tall": {
+      "file": "bookshelf-tall.png",
+      "width": 112,
+      "height": 192,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 80,
+      "origin": [
+        56,
+        144
+      ],
+      "rotations": {
+        "0": "bookshelf-tall",
+        "90": "bookshelf-tall-r90",
+        "180": "bookshelf-tall-r180",
+        "270": "bookshelf-tall-r270"
+      },
+      "shadow": "shadow-bookshelf-tall"
+    },
+    "shadow-bookshelf-tall-r90": {
+      "file": "shadow-bookshelf-tall-r90.png",
+      "width": 160,
+      "height": 128,
+      "kind": "shadow",
+      "origin": [
+        80,
+        66
+      ]
+    },
+    "bookshelf-tall-r90": {
+      "file": "bookshelf-tall-r90.png",
+      "width": 112,
+      "height": 192,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 80,
+      "origin": [
+        56,
+        144
+      ],
+      "shadow": "shadow-bookshelf-tall-r90"
+    },
+    "shadow-bookshelf-tall-r180": {
+      "file": "shadow-bookshelf-tall-r180.png",
+      "width": 160,
+      "height": 128,
+      "kind": "shadow",
+      "origin": [
+        80,
+        66
+      ]
+    },
+    "bookshelf-tall-r180": {
+      "file": "bookshelf-tall-r180.png",
+      "width": 112,
+      "height": 192,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 80,
+      "origin": [
+        56,
+        144
+      ],
+      "shadow": "shadow-bookshelf-tall-r180"
+    },
+    "shadow-bookshelf-tall-r270": {
+      "file": "shadow-bookshelf-tall-r270.png",
+      "width": 160,
+      "height": 128,
+      "kind": "shadow",
+      "origin": [
+        80,
+        66
+      ]
+    },
+    "bookshelf-tall-r270": {
+      "file": "bookshelf-tall-r270.png",
+      "width": 112,
+      "height": 192,
+      "kind": "furniture",
+      "footprint": [
+        2,
+        1
+      ],
+      "tall": 80,
+      "origin": [
+        56,
+        144
+      ],
+      "shadow": "shadow-bookshelf-tall-r270"
+    },
+    "table-meeting": {
+      "file": "table-meeting.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 34,
+      "surface": 22,
+      "origin": [
+        40,
+        80
+      ]
+    },
+    "stool-round": {
+      "file": "stool-round.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 18,
+      "origin": [
+        40,
+        64
+      ]
+    },
+    "shadow-coffee-bar": {
+      "file": "shadow-coffee-bar.png",
+      "width": 106,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        53,
+        55
+      ]
+    },
+    "coffee-bar": {
+      "file": "coffee-bar.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 44,
+      "origin": [
+        40,
+        96
+      ],
+      "rotations": {
+        "0": "coffee-bar",
+        "90": "coffee-bar-r90",
+        "180": "coffee-bar-r180",
+        "270": "coffee-bar-r270"
+      },
+      "shadow": "shadow-coffee-bar"
+    },
+    "shadow-coffee-bar-r90": {
+      "file": "shadow-coffee-bar-r90.png",
+      "width": 106,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        53,
+        55
+      ]
+    },
+    "coffee-bar-r90": {
+      "file": "coffee-bar-r90.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 44,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-coffee-bar-r90"
+    },
+    "shadow-coffee-bar-r180": {
+      "file": "shadow-coffee-bar-r180.png",
+      "width": 106,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        53,
+        55
+      ]
+    },
+    "coffee-bar-r180": {
+      "file": "coffee-bar-r180.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 44,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-coffee-bar-r180"
+    },
+    "shadow-coffee-bar-r270": {
+      "file": "shadow-coffee-bar-r270.png",
+      "width": 106,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        53,
+        55
+      ]
+    },
+    "coffee-bar-r270": {
+      "file": "coffee-bar-r270.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 44,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-coffee-bar-r270"
+    },
+    "shadow-water-cooler": {
+      "file": "shadow-water-cooler.png",
+      "width": 108,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        54,
+        55
+      ]
+    },
+    "water-cooler": {
+      "file": "water-cooler.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 48,
+      "origin": [
+        40,
+        96
+      ],
+      "rotations": {
+        "0": "water-cooler",
+        "90": "water-cooler-r90",
+        "180": "water-cooler-r180",
+        "270": "water-cooler-r270"
+      },
+      "shadow": "shadow-water-cooler"
+    },
+    "shadow-water-cooler-r90": {
+      "file": "shadow-water-cooler-r90.png",
+      "width": 108,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        54,
+        55
+      ]
+    },
+    "water-cooler-r90": {
+      "file": "water-cooler-r90.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 48,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-water-cooler-r90"
+    },
+    "shadow-water-cooler-r180": {
+      "file": "shadow-water-cooler-r180.png",
+      "width": 108,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        54,
+        55
+      ]
+    },
+    "water-cooler-r180": {
+      "file": "water-cooler-r180.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 48,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-water-cooler-r180"
+    },
+    "shadow-water-cooler-r270": {
+      "file": "shadow-water-cooler-r270.png",
+      "width": 108,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        54,
+        55
+      ]
+    },
+    "water-cooler-r270": {
+      "file": "water-cooler-r270.png",
+      "width": 80,
+      "height": 128,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 48,
+      "origin": [
+        40,
+        96
+      ],
+      "shadow": "shadow-water-cooler-r270"
+    },
+    "shadow-retro-computer": {
+      "file": "shadow-retro-computer.png",
+      "width": 104,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        52,
+        40
+      ]
+    },
+    "retro-computer": {
+      "file": "retro-computer.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "rotations": {
+        "0": "retro-computer",
+        "90": "retro-computer-r90",
+        "180": "retro-computer-r180",
+        "270": "retro-computer-r270"
+      },
+      "shadow": "shadow-retro-computer"
+    },
+    "shadow-retro-computer-r90": {
+      "file": "shadow-retro-computer-r90.png",
+      "width": 104,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        52,
+        40
+      ]
+    },
+    "retro-computer-r90": {
+      "file": "retro-computer-r90.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-retro-computer-r90"
+    },
+    "shadow-retro-computer-r180": {
+      "file": "shadow-retro-computer-r180.png",
+      "width": 104,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        52,
+        40
+      ]
+    },
+    "retro-computer-r180": {
+      "file": "retro-computer-r180.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-retro-computer-r180"
+    },
+    "shadow-retro-computer-r270": {
+      "file": "shadow-retro-computer-r270.png",
+      "width": 104,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        52,
+        40
+      ]
+    },
+    "retro-computer-r270": {
+      "file": "retro-computer-r270.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-retro-computer-r270"
+    },
+    "shadow-lamp": {
+      "file": "shadow-lamp.png",
+      "width": 118,
+      "height": 96,
+      "kind": "shadow",
+      "origin": [
+        59,
+        52
+      ]
+    },
+    "lamp": {
+      "file": "lamp.png",
+      "width": 80,
+      "height": 144,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 66,
+      "origin": [
+        40,
+        112
+      ],
+      "shadow": "shadow-lamp"
+    },
+    "mug": {
+      "file": "mug.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 20,
+      "surface": 12,
+      "origin": [
+        40,
+        64
+      ]
+    },
+    "book-stack": {
+      "file": "book-stack.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 13,
+      "origin": [
+        40,
+        64
+      ]
+    },
+    "shadow-plant-fiddle": {
+      "file": "shadow-plant-fiddle.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-fiddle": {
+      "file": "plant-fiddle.png",
+      "width": 80,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 74,
+      "origin": [
+        40,
+        128
+      ],
+      "rotations": {
+        "0": "plant-fiddle",
+        "90": "plant-fiddle-r90",
+        "180": "plant-fiddle-r180",
+        "270": "plant-fiddle-r270"
+      },
+      "shadow": "shadow-plant-fiddle"
+    },
+    "shadow-plant-fiddle-r90": {
+      "file": "shadow-plant-fiddle-r90.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-fiddle-r90": {
+      "file": "plant-fiddle-r90.png",
+      "width": 80,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 74,
+      "origin": [
+        40,
+        128
+      ],
+      "shadow": "shadow-plant-fiddle-r90"
+    },
+    "shadow-plant-fiddle-r180": {
+      "file": "shadow-plant-fiddle-r180.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-fiddle-r180": {
+      "file": "plant-fiddle-r180.png",
+      "width": 80,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 74,
+      "origin": [
+        40,
+        128
+      ],
+      "shadow": "shadow-plant-fiddle-r180"
+    },
+    "shadow-plant-fiddle-r270": {
+      "file": "shadow-plant-fiddle-r270.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-fiddle-r270": {
+      "file": "plant-fiddle-r270.png",
+      "width": 80,
+      "height": 160,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 74,
+      "origin": [
+        40,
+        128
+      ],
+      "shadow": "shadow-plant-fiddle-r270"
+    },
+    "shadow-plant-leafy": {
+      "file": "shadow-plant-leafy.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-leafy": {
+      "file": "plant-leafy.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "rotations": {
+        "0": "plant-leafy",
+        "90": "plant-leafy-r90",
+        "180": "plant-leafy-r180",
+        "270": "plant-leafy-r270"
+      },
+      "shadow": "shadow-plant-leafy"
+    },
+    "shadow-plant-leafy-r90": {
+      "file": "shadow-plant-leafy-r90.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-leafy-r90": {
+      "file": "plant-leafy-r90.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-leafy-r90"
+    },
+    "shadow-plant-leafy-r180": {
+      "file": "shadow-plant-leafy-r180.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-leafy-r180": {
+      "file": "plant-leafy-r180.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-leafy-r180"
+    },
+    "shadow-plant-leafy-r270": {
+      "file": "shadow-plant-leafy-r270.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-leafy-r270": {
+      "file": "plant-leafy-r270.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 40,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-leafy-r270"
+    },
+    "shadow-plant-snake": {
+      "file": "shadow-plant-snake.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-snake": {
+      "file": "plant-snake.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 30,
+      "origin": [
+        40,
+        80
+      ],
+      "rotations": {
+        "0": "plant-snake",
+        "90": "plant-snake-r90",
+        "180": "plant-snake-r180",
+        "270": "plant-snake-r270"
+      },
+      "shadow": "shadow-plant-snake"
+    },
+    "shadow-plant-snake-r90": {
+      "file": "shadow-plant-snake-r90.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-snake-r90": {
+      "file": "plant-snake-r90.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 30,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-snake-r90"
+    },
+    "shadow-plant-snake-r180": {
+      "file": "shadow-plant-snake-r180.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-snake-r180": {
+      "file": "plant-snake-r180.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 30,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-snake-r180"
+    },
+    "shadow-plant-snake-r270": {
+      "file": "shadow-plant-snake-r270.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "plant-snake-r270": {
+      "file": "plant-snake-r270.png",
+      "width": 80,
+      "height": 112,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 30,
+      "origin": [
+        40,
+        80
+      ],
+      "shadow": "shadow-plant-snake-r270"
+    },
+    "shadow-cat-bed": {
+      "file": "shadow-cat-bed.png",
+      "width": 86,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        43,
+        44
+      ]
+    },
+    "cat-bed": {
+      "file": "cat-bed.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 10,
+      "surface": 5,
+      "origin": [
+        40,
+        64
+      ],
+      "mirror": true,
+      "shadow": "shadow-cat-bed"
+    },
+    "shadow-cat-bowl": {
+      "file": "shadow-cat-bowl.png",
+      "width": 84,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        42,
+        45
+      ]
+    },
+    "cat-bowl": {
+      "file": "cat-bowl.png",
+      "width": 80,
+      "height": 80,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 8,
+      "origin": [
+        40,
+        48
+      ],
+      "mirror": true,
+      "shadow": "shadow-cat-bowl"
+    },
+    "rug": {
+      "file": "rug.png",
+      "width": 176,
+      "height": 176,
+      "kind": "decal",
+      "footprint": [
+        3,
+        2
+      ],
+      "tall": 0,
+      "origin": [
+        88,
+        96
+      ]
+    },
+    "rug-small": {
+      "file": "rug-small.png",
+      "width": 144,
+      "height": 144,
+      "kind": "decal",
+      "footprint": [
+        2,
+        2
+      ],
+      "tall": 0,
+      "origin": [
+        72,
+        80
+      ]
+    },
+    "shadow-decoration-squid-pouf": {
+      "file": "shadow-decoration-squid-pouf.png",
+      "width": 90,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        45,
+        43
+      ]
+    },
+    "decoration-squid-pouf": {
+      "file": "decoration-squid-pouf.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 18,
+      "origin": [
+        40,
+        64
+      ],
+      "rotations": {
+        "0": "decoration-squid-pouf",
+        "90": "decoration-squid-pouf-r90",
+        "180": "decoration-squid-pouf-r180",
+        "270": "decoration-squid-pouf-r270"
+      },
+      "shadow": "shadow-decoration-squid-pouf"
+    },
+    "shadow-decoration-squid-pouf-r90": {
+      "file": "shadow-decoration-squid-pouf-r90.png",
+      "width": 90,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        45,
+        43
+      ]
+    },
+    "decoration-squid-pouf-r90": {
+      "file": "decoration-squid-pouf-r90.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 18,
+      "origin": [
+        40,
+        64
+      ],
+      "shadow": "shadow-decoration-squid-pouf-r90"
+    },
+    "shadow-decoration-squid-pouf-r180": {
+      "file": "shadow-decoration-squid-pouf-r180.png",
+      "width": 90,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        45,
+        43
+      ]
+    },
+    "decoration-squid-pouf-r180": {
+      "file": "decoration-squid-pouf-r180.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 18,
+      "origin": [
+        40,
+        64
+      ],
+      "shadow": "shadow-decoration-squid-pouf-r180"
+    },
+    "shadow-decoration-squid-pouf-r270": {
+      "file": "shadow-decoration-squid-pouf-r270.png",
+      "width": 90,
+      "height": 80,
+      "kind": "shadow",
+      "origin": [
+        45,
+        43
+      ]
+    },
+    "decoration-squid-pouf-r270": {
+      "file": "decoration-squid-pouf-r270.png",
+      "width": 80,
+      "height": 96,
+      "kind": "furniture",
+      "footprint": [
+        1,
+        1
+      ],
+      "tall": 18,
+      "origin": [
+        40,
+        64
+      ],
+      "shadow": "shadow-decoration-squid-pouf-r270"
+    },
+    "portrait-assistant": {
+      "file": "portrait-assistant.png",
+      "width": 24,
+      "height": 24,
+      "kind": "portrait",
+      "origin": [
+        12,
+        24
+      ]
+    },
+    "portrait-researcher": {
+      "file": "portrait-researcher.png",
+      "width": 24,
+      "height": 24,
+      "kind": "portrait",
+      "origin": [
+        12,
+        24
+      ]
+    },
+    "portrait-reviewer": {
+      "file": "portrait-reviewer.png",
+      "width": 24,
+      "height": 24,
+      "kind": "portrait",
+      "origin": [
+        12,
+        24
+      ]
+    },
+    "shadow-actor": {
+      "file": "shadow-actor.png",
+      "width": 40,
+      "height": 20,
+      "kind": "fx",
+      "origin": [
+        20,
+        10
+      ]
+    },
+    "shadow-cat": {
+      "file": "shadow-cat.png",
+      "width": 28,
+      "height": 14,
+      "kind": "fx",
+      "origin": [
+        14,
+        7
+      ]
+    },
+    "fx-select-ring": {
+      "file": "fx-select-ring.png",
+      "width": 60,
+      "height": 32,
+      "kind": "fx",
+      "origin": [
+        30,
+        16
+      ]
+    },
+    "icon-waiting": {
+      "file": "icon-waiting.png",
+      "width": 16,
+      "height": 16,
+      "kind": "icon",
+      "origin": [
+        8,
+        16
+      ]
+    },
+    "icon-unknown": {
+      "file": "icon-unknown.png",
+      "width": 16,
+      "height": 16,
+      "kind": "icon",
+      "origin": [
+        8,
+        16
+      ]
+    },
+    "icon-squid": {
+      "file": "icon-squid.png",
+      "width": 16,
+      "height": 16,
+      "kind": "icon",
+      "origin": [
+        8,
+        16
+      ]
+    }
+  },
+  "sheets": {
+    "employee-assistant": {
+      "file": "employee-assistant.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": {
+        "idle-0-sw": {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-sw": {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-sw": {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-sw": {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-sw": {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-sw": {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-sw": {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-sw": {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-sw": {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-sw": {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-sw": {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-sw": {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-sw": {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-se": {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-se": {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-se": {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-se": {
+          "x": 512,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-se": {
+          "x": 544,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-se": {
+          "x": 576,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-se": {
+          "x": 608,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-se": {
+          "x": 640,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-se": {
+          "x": 672,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-se": {
+          "x": 704,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-se": {
+          "x": 736,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-se": {
+          "x": 768,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-se": {
+          "x": 800,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-ne": {
+          "x": 832,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-ne": {
+          "x": 864,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-ne": {
+          "x": 896,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-ne": {
+          "x": 928,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-ne": {
+          "x": 960,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-ne": {
+          "x": 992,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-ne": {
+          "x": 1024,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-ne": {
+          "x": 1056,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-ne": {
+          "x": 1088,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-ne": {
+          "x": 1120,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-ne": {
+          "x": 1152,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-ne": {
+          "x": 1184,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-ne": {
+          "x": 1216,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-nw": {
+          "x": 1248,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-nw": {
+          "x": 1280,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-nw": {
+          "x": 1312,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-nw": {
+          "x": 1344,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-nw": {
+          "x": 1376,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-nw": {
+          "x": 1408,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-nw": {
+          "x": 1440,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-nw": {
+          "x": 1472,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-nw": {
+          "x": 1504,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-nw": {
+          "x": 1536,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-nw": {
+          "x": 1568,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-nw": {
+          "x": 1600,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-nw": {
+          "x": 1632,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        }
+      }
+    },
+    "employee-researcher": {
+      "file": "employee-researcher.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": {
+        "idle-0-sw": {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-sw": {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-sw": {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-sw": {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-sw": {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-sw": {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-sw": {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-sw": {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-sw": {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-sw": {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-sw": {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-sw": {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-sw": {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-se": {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-se": {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-se": {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-se": {
+          "x": 512,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-se": {
+          "x": 544,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-se": {
+          "x": 576,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-se": {
+          "x": 608,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-se": {
+          "x": 640,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-se": {
+          "x": 672,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-se": {
+          "x": 704,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-se": {
+          "x": 736,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-se": {
+          "x": 768,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-se": {
+          "x": 800,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-ne": {
+          "x": 832,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-ne": {
+          "x": 864,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-ne": {
+          "x": 896,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-ne": {
+          "x": 928,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-ne": {
+          "x": 960,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-ne": {
+          "x": 992,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-ne": {
+          "x": 1024,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-ne": {
+          "x": 1056,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-ne": {
+          "x": 1088,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-ne": {
+          "x": 1120,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-ne": {
+          "x": 1152,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-ne": {
+          "x": 1184,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-ne": {
+          "x": 1216,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-nw": {
+          "x": 1248,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-nw": {
+          "x": 1280,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-nw": {
+          "x": 1312,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-nw": {
+          "x": 1344,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-nw": {
+          "x": 1376,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-nw": {
+          "x": 1408,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-nw": {
+          "x": 1440,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-nw": {
+          "x": 1472,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-nw": {
+          "x": 1504,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-nw": {
+          "x": 1536,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-nw": {
+          "x": 1568,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-nw": {
+          "x": 1600,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-nw": {
+          "x": 1632,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        }
+      }
+    },
+    "employee-reviewer": {
+      "file": "employee-reviewer.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": {
+        "idle-0-sw": {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-sw": {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-sw": {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-sw": {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-sw": {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-sw": {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-sw": {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-sw": {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-sw": {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-sw": {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-sw": {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-sw": {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-sw": {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-se": {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-se": {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-se": {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-se": {
+          "x": 512,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-se": {
+          "x": 544,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-se": {
+          "x": 576,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-se": {
+          "x": 608,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-se": {
+          "x": 640,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-se": {
+          "x": 672,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-se": {
+          "x": 704,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-se": {
+          "x": 736,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-se": {
+          "x": 768,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-se": {
+          "x": 800,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-ne": {
+          "x": 832,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-ne": {
+          "x": 864,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-ne": {
+          "x": 896,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-ne": {
+          "x": 928,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-ne": {
+          "x": 960,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-ne": {
+          "x": 992,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-ne": {
+          "x": 1024,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-ne": {
+          "x": 1056,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-ne": {
+          "x": 1088,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-ne": {
+          "x": 1120,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-ne": {
+          "x": 1152,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-ne": {
+          "x": 1184,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-ne": {
+          "x": 1216,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "idle-0-nw": {
+          "x": 1248,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "idle-1-nw": {
+          "x": 1280,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 760
+        },
+        "walk-0-nw": {
+          "x": 1312,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-1-nw": {
+          "x": 1344,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-2-nw": {
+          "x": 1376,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "walk-3-nw": {
+          "x": 1408,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 130
+        },
+        "type-0-nw": {
+          "x": 1440,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "type-1-nw": {
+          "x": 1472,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 240
+        },
+        "wait-0-nw": {
+          "x": 1504,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "wait-1-nw": {
+          "x": 1536,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "sit-0-nw": {
+          "x": 1568,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 1000
+        },
+        "unknown-0-nw": {
+          "x": 1600,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        },
+        "unknown-1-nw": {
+          "x": 1632,
+          "y": 0,
+          "w": 32,
+          "h": 48,
+          "ms": 520
+        }
+      }
+    },
+    "cat": {
+      "file": "cat.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": {
+        "walk-0-sw": {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-1-sw": {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-2-sw": {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-3-sw": {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "stand-0-sw": {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1000
+        },
+        "sit-0-sw": {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-0-sw": {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-0-sw": {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-0-sw": {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "sit-1-sw": {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-1-sw": {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-1-sw": {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-1-sw": {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "eat-0-sw": {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "eat-1-sw": {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "walk-0-se": {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-1-se": {
+          "x": 512,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-2-se": {
+          "x": 544,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-3-se": {
+          "x": 576,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "stand-0-se": {
+          "x": 608,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1000
+        },
+        "sit-0-se": {
+          "x": 640,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-0-se": {
+          "x": 672,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-0-se": {
+          "x": 704,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-0-se": {
+          "x": 736,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "sit-1-se": {
+          "x": 768,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-1-se": {
+          "x": 800,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-1-se": {
+          "x": 832,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-1-se": {
+          "x": 864,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "eat-0-se": {
+          "x": 896,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "eat-1-se": {
+          "x": 928,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "walk-0-ne": {
+          "x": 960,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-1-ne": {
+          "x": 992,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-2-ne": {
+          "x": 1024,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-3-ne": {
+          "x": 1056,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "stand-0-ne": {
+          "x": 1088,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1000
+        },
+        "sit-0-ne": {
+          "x": 1120,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-0-ne": {
+          "x": 1152,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-0-ne": {
+          "x": 1184,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-0-ne": {
+          "x": 1216,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "sit-1-ne": {
+          "x": 1248,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-1-ne": {
+          "x": 1280,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-1-ne": {
+          "x": 1312,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-1-ne": {
+          "x": 1344,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "eat-0-ne": {
+          "x": 1376,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "eat-1-ne": {
+          "x": 1408,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "walk-0-nw": {
+          "x": 1440,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-1-nw": {
+          "x": 1472,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-2-nw": {
+          "x": 1504,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "walk-3-nw": {
+          "x": 1536,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 130
+        },
+        "stand-0-nw": {
+          "x": 1568,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1000
+        },
+        "sit-0-nw": {
+          "x": 1600,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-0-nw": {
+          "x": 1632,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-0-nw": {
+          "x": 1664,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-0-nw": {
+          "x": 1696,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "sit-1-nw": {
+          "x": 1728,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "watch-1-nw": {
+          "x": 1760,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 520
+        },
+        "ignore-1-nw": {
+          "x": 1792,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 700
+        },
+        "knock-1-nw": {
+          "x": 1824,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 170
+        },
+        "eat-0-nw": {
+          "x": 1856,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "eat-1-nw": {
+          "x": 1888,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 380
+        },
+        "sleep-0": {
+          "x": 1920,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1100
+        },
+        "sleep-1": {
+          "x": 1952,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 1100
+        },
+        "keyboard-0": {
+          "x": 1984,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        },
+        "keyboard-1": {
+          "x": 2016,
+          "y": 0,
+          "w": 32,
+          "h": 32,
+          "ms": 900
+        }
+      }
+    }
+  }
+}
