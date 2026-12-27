@@ -144,7 +144,7 @@ export class WorkspaceStore {
     return row?.value ?? null;
   }
 
-  private toWorkspace(row: WorkspaceRow): Workspace {
+  private toWorkspace(row: WorkspaceRow, forceClosed = false): Workspace {
     if (
       !isWorkspaceId(row.workspaceId) ||
       row.laboratoryId !== `lab-${row.workspaceId.slice(3)}` ||
@@ -176,7 +176,7 @@ export class WorkspaceStore {
       },
       storageVersion: row.storageVersion,
       projectDirectory: row.projectDirectory,
-      isOpen: available && row.workspaceId === this.activeWorkspaceId()
+      isOpen: !forceClosed && available && row.workspaceId === this.activeWorkspaceId()
     };
   }
 
@@ -184,7 +184,8 @@ export class WorkspaceStore {
     const rows = this.db
       .prepare("SELECT * FROM workspaces ORDER BY lastAccessedAt DESC, workspaceId")
       .all() as unknown as WorkspaceRow[];
-    return rows.map((row) => this.toWorkspace(row));
+    const forceClosed = this.hasUnregisteredProjectDirectories(rows);
+    return rows.map((row) => this.toWorkspace(row, forceClosed));
   }
 
   getWorkspace(workspaceId: string): Workspace | null {
@@ -244,6 +245,12 @@ export class WorkspaceStore {
   }
 
   openWorkspace(workspaceId: string, lastAccessedAt: number): Workspace | null {
+    if (this.hasUnregisteredProjectDirectories(this.listWorkspaces())) {
+      throw new WorkspaceError(
+        "workspace-unavailable",
+        "存在未登记的项目目录，请先恢复其登记记录。"
+      );
+    }
     const existing = this.getWorkspace(workspaceId);
     if (!existing) return null;
     this.transaction(() => {
@@ -269,7 +276,7 @@ export class WorkspaceStore {
   }
 
   private hasUnregisteredProjectDirectories(
-    workspaces: readonly Workspace[]
+    workspaces: readonly { readonly workspaceId: string }[]
   ): boolean {
     const registered = new Set(workspaces.map((workspace) => workspace.workspaceId));
     return readdirSync(this.root, { withFileTypes: true }).some(
@@ -286,7 +293,7 @@ export class WorkspaceStore {
     const workspaces = this.listWorkspaces();
     if (this.hasUnregisteredProjectDirectories(workspaces)) {
       return {
-        workspaces,
+        workspaces: workspaces.map((workspace) => ({ ...workspace, isOpen: false })),
         activeWorkspace: null,
         error: {
           code: "workspace-unavailable",

@@ -7,6 +7,7 @@ import type {
 
 export interface OfficeSceneOptions {
   readonly stage: Container;
+  readonly canvas?: HTMLCanvasElement;
   readonly onSelectEmployee: (employeeId: EmployeeId) => void;
 }
 

@@ -1,165 +1,174 @@
-// 研究院的猫：橘白虎斑，戴一条青色项圈和金色小牌。
+// 研究院的猫：大宝。
+// 英短蓝猫：通体蓝灰短毛，圆头小耳，体侧有淡淡的虎斑纹，尾巴带深色环纹、尾尖偏深，
+// 腹部和爪趾略浅，琥珀色的眼睛。照片里没有项圈和牌子，所以不画配饰。
 //
 // 画法与人物一致：头和身体用字符画定义，四肢和尾巴用粗线，
 // 明暗按屏幕方向计算，所以镜像朝向时只翻转造型，光仍然从右侧来。
 // 帧名：<姿态>-<变体>-<方向>；睡觉和趴键盘没有方向。
+//
+// 小样阶段：只精修了面向镜头站立、背向镜头站立和趴键盘三个姿态；
+// 其余姿态沿用同一套配色和部件，等院长确认造型后再铺开整套动作。
 
 import { LOAF_BODY, LOAF_HEAD, LOAF_TAIL } from "../../catLoaf";
 import { PixelCanvas } from "../canvas";
 import { IsoCanvas, colorOf, mat } from "../iso";
-import { RAMP_INDEX, type RampName } from "../palette";
 import type { SheetDef, SheetFrame, SpriteDef } from "../registry";
 
 const OUTLINE = colorOf(mat("night", 4));
-const FUR = colorOf(mat("orange", 2));
-const FUR_DARK = colorOf(mat("orange", 3));
-const WHITE = colorOf(mat("cream", 0));
-const WHITE_SHADE = colorOf(mat("cream", 1));
-const EYE = colorOf(mat("night", 2));
-const NOSE = colorOf(mat("rose", 2));
-const EAR = colorOf(mat("rose", 1));
-const COLLAR = colorOf(mat("teal", 2));
-const TAG = colorOf(mat("sun", 2));
+/** 主体蓝灰。 */
+const FUR = colorOf(mat("metal", 3));
+/** 腹部和爪趾略浅。 */
+const FUR_LIGHT = colorOf(mat("metal", 2));
+/** 体侧虎斑、尾巴环纹、远侧的腿。 */
+const FUR_DARK = colorOf(mat("metal", 4));
+/** 尾尖和耳内。 */
+const FUR_DEEP = colorOf(mat("metal", 5));
+/** 耳朵偏深。 */
+const EAR = colorOf(mat("metal", 4));
+const EAR_INNER = colorOf(mat("metal", 5));
+/** 琥珀色的眼睛。 */
+const EYE = colorOf(mat("sun", 2));
+/** 深灰鼻头。 */
+const NOSE = colorOf(mat("metal", 5));
 
 const MAP: Readonly<Record<string, number>> = {
   o: FUR,
   O: FUR_DARK,
-  w: WHITE,
-  W: WHITE_SHADE,
+  L: FUR_LIGHT,
+  d: EAR,
+  D: EAR_INNER,
   e: EYE,
-  n: NOSE,
-  p: EAR,
-  t: COLLAR,
-  y: TAG
+  n: NOSE
 };
 
 type Dir = "sw" | "se" | "ne" | "nw";
 type Point = readonly [number, number];
 
 // ---- 字符画 ----
-// o 橘毛 O 虎斑条纹 w 白毛 W 白毛暗部 e 眼睛 n 鼻子 p 耳内 t 项圈 y 小牌
+// o 蓝灰毛 O 深色纹（虎斑、环纹） L 浅色（腹部、爪趾） d 耳朵 D 耳内、尾尖 e 眼睛 n 鼻子
 
-/** 正面：脸朝镜头。 */
+/** 正面：脸朝镜头。圆头、小圆耳、脸颊饱满。 */
 const HEAD_NEAR: readonly string[] = [
-  "..o.....o..",
-  ".opo...opo.",
-  ".ooo...ooo.",
-  ".ooOoooOoo.",
-  "oooOoooOooo",
-  "ooeowwwoeoo",
-  "ooeowwwoeoo",
-  "ooowwnnwwoo",
-  ".oowwwwwwo.",
-  "..oowwwoo.."
+  ".dd.....dd.",
+  ".dDd...dDd.",
+  "..ooooooo..",
+  ".ooooooooo.",
+  "ooooooooooo",
+  "ooeeoooeeoo",
+  "ooeeoooeeoo",
+  "ooooonnoooo",
+  "ooooooooooo",
+  ".ooooooooo."
 ];
 
 /** 背面：后脑勺。 */
 const HEAD_FAR: readonly string[] = [
-  "..o.....o..",
-  ".opo...opo.",
-  ".ooo...ooo.",
+  ".dd.....dd.",
+  ".dDd...dDd.",
+  "..ooooooo..",
   ".ooooooooo.",
-  "oooOoooOooo",
-  "ooOoooooOoo",
   "ooooooooooo",
-  "ooOoooooOoo",
-  ".ooooooooo.",
-  "..ooooooo.."
+  "ooooooooooo",
+  "ooooooooooo",
+  "ooooooooooo",
+  "ooooooooooo",
+  ".ooooooooo."
 ];
 
 /** 低头吃东西：脸贴着地面。 */
 const HEAD_DOWN: readonly string[] = [
-  "..o.....o..",
-  ".opo...opo.",
-  ".ooo...ooo.",
+  ".dd.....dd.",
+  ".dDd...dDd.",
+  "..ooooooo..",
   ".ooooooooo.",
-  "oooOoooOooo",
-  "ooeowwwoeoo",
-  "ooowwnnwwoo",
-  ".oowwwwwwo.",
-  "..owwwwwwo."
+  "ooooooooooo",
+  "ooeoooooeoo",
+  "ooooonnoooo",
+  ".ooooooooo.",
+  "..ooooooo.."
 ];
 
 /** 低头吃东西、背对镜头：只看到后脑勺贴向地面。 */
 const HEAD_DOWN_FAR: readonly string[] = HEAD_FAR.slice(0, 9);
 
-/** 站立的身体，头在左、尾巴在右。 */
+/** 站立的身体，头在左、尾巴在右。背线圆，肚子下垂，腹部略浅，体侧三道淡淡的虎斑。 */
 const TORSO: readonly string[] = [
-  "..oooooooooo..",
-  ".ooOooooOoooo.",
-  "oooOooooOooooo",
-  "oooOooooOooOoo",
-  "oooooooooooooo",
-  "oowwwwwwwwoooo",
-  ".owwwwwwwwooo."
+  "...oooooooooo...",
+  "..oooooooooooo..",
+  ".oooooooooooooo.",
+  "oooooooooooooooo",
+  "oooooOooOooOoooo",
+  "oooooOooOooOoooo",
+  "oooooooooooooooo",
+  "oooooooooooooooo",
+  "ooooLLLLLLLLLLooo",
+  ".oooLLLLLLLLLLoo.",
+  "..ooLLLLLLLLLLoo.."
 ];
 
-/** 坐姿正面：白胸口。 */
+/** 坐姿正面：腹部中间略浅。 */
 const SIT_FRONT: readonly string[] = [
-  "....ooooo....",
-  "...ooooooo...",
-  "..ooooooooo..",
-  "..oOoooooOo..",
-  ".ooooooooooo.",
-  ".ooooooooooo.",
-  "ooooooooooooo",
-  "ooooowwwooooo",
-  "ooooowwwooooo",
-  "ooooowwwooooo",
-  "ooowwwwwwwwoo",
-  "ooowwwwwwwwoo"
+  "....ooooooo....",
+  "...ooooooooo...",
+  "..ooooooooooo..",
+  "..ooooooooooo..",
+  ".ooooooooooooo.",
+  ".ooooooooooooo.",
+  "ooooooooooooooo",
+  "ooooooLLLoooooo",
+  "ooooooLLLoooooo",
+  "ooooooLLLoooooo",
+  "oooooLLLLLooooo",
+  "oooooLLLLLooooo"
 ];
 
-/** 坐姿背面：背上的条纹。 */
+/** 坐姿背面：背上淡淡的虎斑。 */
 const SIT_BACK: readonly string[] = [
-  "....ooooo....",
-  "...ooooooo...",
-  "..ooooooooo..",
-  "..oOoooooOo..",
-  ".ooOoooooOoo.",
-  ".ooooooooooo.",
-  "ooOoooooooOoo",
-  "ooooooooooooo",
-  "ooOoooooooOoo",
-  "ooooooooooooo",
-  "ooooooooooooo",
-  "ooooooooooooo"
+  "....ooooooo....",
+  "...ooooooooo...",
+  "..ooooooooooo..",
+  "..ooooooooooo..",
+  ".ooOoooooooOoo.",
+  ".ooooooooooooo.",
+  "ooOoooooooooOoo",
+  "ooooooooooooooo",
+  "ooOoooooooooOoo",
+  "ooooooooooooooo",
+  "ooooooooooooooo",
+  "ooooooooooooooo"
 ];
 
 /** 趴着睡觉：头枕在左边，眯着眼。 */
 const SLEEP: readonly string[] = [
-  "......o....o..........",
-  ".....oo...oo..........",
+  "......DD...DD.........",
+  ".....dDd.dDd..........",
   "....oooooooooooo......",
   "..oooooooooooooooooo..",
-  ".oooOooooOooooOoooooo.",
-  "ooooOooooOooooOooooooo",
-  "oowewwewoooooooooooooo",
-  "oowwwwwwoooooooooooooo",
-  ".owwnnwwwooooooooooooo",
-  "..owwwwwwoooooooooooo."
+  ".oooooooooooooooooooo.",
+  "oooooooooooooooooooooo",
+  "oooOOooOOooooooooooooo",
+  "oooooooooooooooooooooo",
+  ".ooooonnnooooooooooooo",
+  "..ooooooooooooooooooo."
 ];
 
-/** 趴键盘：身体摊成一条面包。 */
+/** 趴键盘：身体摊成一条圆面包。 */
 const LOAF: readonly string[] = [
   "....ooooooooo....",
   "..ooooooooooooo..",
-  ".oooOooooOoooooo.",
-  "oooOooooOooooOooo",
+  ".ooooooooooooooo.",
+  "ooooooooOooOooOoo",
+  "ooooooooOooOooOoo",
   "ooooooooooooooooo",
-  "oowwwwwwooooooooo",
-  ".owwwwwwwwoooooo.",
-  "..oooooooooooooo."
+  "ooLLLLLLLLLLLLLoo",
+  ".oLLLLLLLLLLLLLo."
 ];
 
 // ---- 明暗 ----
 
-function isRamp(index: number, ramp: RampName): boolean {
-  return index > 0 && Math.floor((index - 1) / 6) === RAMP_INDEX[ramp];
-}
-
+/** 只有主体毛色参与明暗：深色花纹（虎斑、环纹、耳朵、尾尖）保持原色，花纹才清晰。 */
 function isFur(index: number): boolean {
-  return isRamp(index, "orange") || isRamp(index, "cream");
+  return index === FUR || index === FUR_LIGHT;
 }
 
 /** 在同一色阶内偏移明暗级，自动夹在 0..5。 */
@@ -203,8 +212,9 @@ function rimShade(c: PixelCanvas): void {
       if (value === 0) {
         continue;
       }
-      if (isFur(value) && c.get(x, y + 2) > 0) {
-        c.set(x, y, shift(value, -1));
+      // 顶端提亮只做一次：右端已经提亮过的像素不再提亮，免得深色花纹旁边出现过亮的点。
+      if (value === FUR && c.get(x, y + 2) > 0) {
+        c.set(x, y, FUR_LIGHT);
       }
       break;
     }
@@ -232,31 +242,41 @@ function path(points: readonly Point[]): Point[] {
   return out;
 }
 
-/** 尾巴：两像素粗，末端白色，中段带环纹。 */
-function tail(c: PixelCanvas, points: readonly Point[]): void {
+/**
+ * 尾巴：粗线，尾尖偏深，往下每隔两格一道深色环纹。
+ * 粗线沿折线一格一格叠上去，每一格只露出一行，所以环纹按离尾尖的格数算；
+ * 很短的尾巴（趴键盘）只在尾尖下面留一道环纹。
+ */
+function tail(c: PixelCanvas, points: readonly Point[], thick: number): void {
+  const last = points.length - 1;
   points.forEach(([x, y], index) => {
-    const color = index >= points.length - 3 ? WHITE : index % 3 === 1 ? FUR_DARK : FUR;
-    c.rect(x, y, 2, 2, color);
+    const fromTip = last - index;
+    const ring =
+      points.length <= 4 ? fromTip === 1 : fromTip >= 3 && Math.floor((fromTip - 1) / 2) % 2 === 1;
+    const color = fromTip === 0 ? FUR_DEEP : ring ? FUR_DARK : FUR;
+    c.rect(x, y, thick, thick, color);
   });
 }
 
-/** 腿：两像素宽，从身体下沿伸到地面，脚掌是白的。dx 是脚的前后偏移。 */
+/** 腿：近侧三像素宽、远侧两像素宽，从身体下沿伸到地面，脚趾略浅。dx 是脚的前后偏移。 */
 function leg(c: PixelCanvas, x: number, top: number, dx: number, far: boolean): void {
   const bottom = far ? 29 : 30;
+  const width = far ? 2 : 3;
   const base = far ? FUR_DARK : FUR;
-  const paw = far ? WHITE_SHADE : WHITE;
+  const paw = far ? FUR : FUR_LIGHT;
   for (let y = top; y <= bottom; y += 1) {
     const t = (y - top) / Math.max(1, bottom - top);
-    c.rect(x + Math.round(dx * t), y, 2, 1, y >= bottom - 1 ? paw : base);
+    c.rect(x + Math.round(dx * t), y, width, 1, y === bottom ? paw : base);
   }
 }
 
+/** 闭眼：把两只眼睛换成两道深色的横线。 */
 function closeEyes(c: PixelCanvas, hx: number, hy: number): void {
-  for (const ex of [2, 8]) {
+  for (const ex of [2, 7]) {
     c.set(hx + ex, hy + 5, FUR);
-    c.set(hx + ex, hy + 6, FUR);
-    c.set(hx + ex, hy + 7, EYE);
-    c.set(hx + ex + (ex === 2 ? 1 : -1), hy + 7, EYE);
+    c.set(hx + ex + 1, hy + 5, FUR);
+    c.set(hx + ex, hy + 6, FUR_DARK);
+    c.set(hx + ex + 1, hy + 6, FUR_DARK);
   }
 }
 
@@ -275,31 +295,31 @@ interface StandOptions {
 
 function drawStand(c: PixelCanvas, o: StandOptions): void {
   const down = o.head === "down" || o.head === "down-far";
-  const torsoY = (down ? 21 : 19) + o.bob;
-  const legTop = torsoY + 6;
+  const torsoY = (down ? 19 : 17) + o.bob;
+  const legTop = torsoY + 10;
   const tailPoints = path([
-    [24, torsoY + 1],
-    [26, torsoY - 2],
-    [27, torsoY - 7],
-    [26, torsoY - 9]
+    [25, torsoY + 5],
+    [27, torsoY + 3],
+    [28, torsoY - 1],
+    [27, torsoY - 4]
   ]);
   leg(c, 15, legTop, o.legs[1], true);
-  leg(c, 23, legTop, o.legs[3], true);
+  leg(c, 24, legTop, o.legs[3], true);
   if (!o.away) {
-    tail(c, tailPoints);
+    tail(c, tailPoints, 3);
   }
-  c.stamp(11, torsoY, TORSO, MAP);
+  c.stamp(10, torsoY, TORSO, MAP);
   if (o.away) {
-    tail(c, tailPoints);
+    tail(c, tailPoints, 3);
   }
   if (o.paw) {
     const [px, py] = o.paw;
     for (let i = 0; i <= 4; i += 1) {
-      c.rect(12 - i, 24 - Math.round(((24 - py) * i) / 4), 2, 2, FUR);
+      c.rect(12 - i, 26 - Math.round(((26 - py) * i) / 4), 3, 3, FUR);
     }
-    c.rect(px, py, 2, 2, WHITE);
+    c.rect(px, py, 3, 3, FUR_LIGHT);
   } else {
-    leg(c, 12, legTop, o.legs[0], false);
+    leg(c, 11, legTop, o.legs[0], false);
   }
   leg(c, 20, legTop, o.legs[2], false);
   const head =
@@ -310,52 +330,41 @@ function drawStand(c: PixelCanvas, o: StandOptions): void {
         : o.head === "down"
           ? HEAD_DOWN
           : HEAD_DOWN_FAR;
-  const hx = o.away ? 3 : 2;
+  const hx = o.away ? 2 : 1;
   const hy = down ? 21 : (o.away ? 13 : 14) + o.bob;
   c.stamp(hx, hy, head, MAP);
-  // 项圈和小牌：只露出一小段。
-  c.set(hx + 10, hy + 7, COLLAR);
-  c.set(hx + 10, hy + 8, COLLAR);
-  c.set(hx + 11, hy + 9, COLLAR);
-  c.set(hx + 10, hy + 9, TAG);
 }
 
 function drawSit(c: PixelCanvas, away: boolean, variant: number, eyesClosed: boolean): void {
-  c.stamp(9, 19, away ? SIT_BACK : SIT_FRONT, MAP);
+  c.stamp(8, 19, away ? SIT_BACK : SIT_FRONT, MAP);
   if (away) {
     tail(
       c,
       path(
         variant === 0
-          ? [[20, 29], [15, 30], [11, 29], [9, 27]]
-          : [[20, 29], [16, 30], [12, 30], [9, 28]]
-      )
+          ? [[20, 28], [15, 28], [11, 28], [9, 26]]
+          : [[20, 28], [16, 28], [12, 28], [9, 27]]
+      ),
+      3
     );
   } else {
     tail(
       c,
       path(
         variant === 0
-          ? [[21, 29], [25, 29], [26, 27], [25, 25]]
-          : [[21, 29], [25, 30], [27, 28], [27, 26]]
-      )
+          ? [[21, 28], [25, 28], [26, 26], [25, 24]]
+          : [[21, 28], [25, 28], [27, 26], [27, 24]]
+      ),
+      3
     );
     // 前爪
-    c.rect(13, 29, 2, 2, WHITE);
-    c.rect(17, 29, 2, 2, WHITE);
-    c.set(15, 30, WHITE_SHADE);
-    c.set(16, 30, WHITE_SHADE);
+    c.rect(11, 29, 3, 2, FUR_LIGHT);
+    c.rect(17, 29, 3, 2, FUR_LIGHT);
   }
   const hy = variant === 1 && !away ? 9 : 10;
   c.stamp(10, hy, away ? HEAD_FAR : HEAD_NEAR, MAP);
   if (eyesClosed && !away) {
     closeEyes(c, 10, hy);
-  }
-  if (!away) {
-    for (let x = 12; x <= 18; x += 1) {
-      c.set(x, 20, COLLAR);
-    }
-    c.set(15, 21, TAG);
   }
 }
 
@@ -367,7 +376,7 @@ function drawSleep(c: PixelCanvas, breath: boolean): void {
     const last = SLEEP[SLEEP.length - 1] ?? "";
     c.stamp(5, 30, [last], MAP);
   }
-  tail(c, path([[26, 27], [26, 29], [23, 30], [18, 30]]));
+  tail(c, path([[25, 27], [25, 28], [22, 28], [17, 28]]), 3);
 }
 
 function drawLoaf(c: PixelCanvas, sleepy: boolean): void {
@@ -376,18 +385,16 @@ function drawLoaf(c: PixelCanvas, sleepy: boolean): void {
   tail(
     c,
     path([
-      [LOAF_TAIL.x, LOAF_TAIL.y + 3],
-      [LOAF_TAIL.x + 2, LOAF_TAIL.y + 2],
-      [LOAF_TAIL.x + 2, LOAF_TAIL.y]
-    ])
+      [LOAF_TAIL.x, LOAF_TAIL.y + 2],
+      [LOAF_TAIL.x + 1, LOAF_TAIL.y + 1],
+      [LOAF_TAIL.x + 1, LOAF_TAIL.y]
+    ]),
+    3
   );
   c.stamp(LOAF_HEAD.x, LOAF_HEAD.y, HEAD_NEAR, MAP);
   if (sleepy) {
     closeEyes(c, LOAF_HEAD.x, LOAF_HEAD.y);
   }
-  c.set(15, 27, COLLAR);
-  c.set(16, 28, COLLAR);
-  c.set(15, 28, TAG);
 }
 
 // ---- 精灵表 ----
@@ -478,7 +485,7 @@ function catFrames(): SheetFrame[] {
         frame(`eat-${i}-${dir}`, 380, dir, (c, away) => {
           drawStand(c, { away, bob: 0, legs: [0, 0, 0, 0], head: away ? "down-far" : "down" });
           if (i === 1) {
-            c.set(6, 29, WHITE);
+            c.set(6, 29, FUR_LIGHT);
           }
         })
       );

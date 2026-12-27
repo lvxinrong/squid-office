@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain } from "electron";
 import { APP_INFO_IPC_CHANNEL } from "../shared/app";
 import type { AppInfo } from "../shared/app";
@@ -77,8 +78,12 @@ app.on("before-quit", () => {
 
 void app.whenReady().then(() => {
   workspaceService = new WorkspaceService({ root: workspaceRoot() });
+  const developmentOrigin = process.env.ELECTRON_RENDERER_URL;
   unregisterWorkspaceIpc = registerWorkspaceIpc(ipcMain, workspaceService, {
-    getWindow: () => mainWindow
+    getWindow: () => mainWindow,
+    productionUrl: pathToFileURL(join(__dirname, "../renderer/index.html")).href,
+    development: Boolean(developmentOrigin),
+    developmentOrigin
   });
   createWindow();
   app.on("activate", () => {

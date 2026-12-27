@@ -12,6 +12,8 @@
 //   chat=long|short|none   在输入框里真实输入一条消息并发送
 //   failafter=<毫秒>       探针用：就绪之后把状态改成 failed（验证截图前必须重新校验）
 //   panelpin=<员工>        探针用：把对话面板钉在某个员工上（验证面板身份不符必须判失败）
+//   clock=manual           手动时钟回放：世界按固定起点、每步 100 毫秒推进到条件满足，
+//                          不依赖真实时间，结果可重复（猫趴键盘的工位证据用它）
 //
 // 就绪状态通过 window.__fixtureStatus() 暴露：资源加载完成、世界状态满足、场景绘制完成
 // 是三件不同的事，截图脚本必须分别确认，超时或没达到目标状态一律算失败。
@@ -27,6 +29,8 @@ import { StatusBar } from "../../components/StatusBar";
 import "../../styles/index.css";
 import { createDemoWorld } from "../../world/createDemoWorld";
 import { EMPLOYEE_PROFILES, OFFICE_MAP, WORKSTATIONS } from "../../world/layout";
+import { createManualScheduler, type ManualScheduler } from "../../world/scheduler";
+import { createWorldSimulation } from "../../world/simulation";
 import { sceneAtlas } from "../assets";
 import { fitCamera } from "../camera";
 import { createOfficeScene } from "../createOfficeScene";
@@ -180,6 +184,8 @@ function readParams(): {
    * 用来验证"场景选对但面板显示别人必须判失败"；正式镜头不带这个参数。
    */
   pinPanel: EmployeeId | null;
+  /** 手动时钟回放：世界按固定起点推进，不依赖真实时间。 */
+  manualClock: boolean;
 } {
   const params = new URLSearchParams(window.location.search);
   const seed = Number(params.get("seed") ?? "7");
@@ -202,11 +208,19 @@ function readParams(): {
     animFreeze: params.get("animfreeze") === "1",
     animStepMs: Number(params.get("animstep") ?? "") || 0,
     failAfterMs: Number(params.get("failafter") ?? "") || 0,
-    pinPanel: (EMPLOYEE_IDS as readonly string[]).includes(pin) ? (pin as EmployeeId) : null
+    pinPanel: (EMPLOYEE_IDS as readonly string[]).includes(pin) ? (pin as EmployeeId) : null,
+    manualClock: params.get("clock") === "manual"
   };
 }
 
 const PARAMS = readParams();
+
+/** 手动时钟的起点（毫秒）：固定值，回放结果才可重复。 */
+const MANUAL_CLOCK_START = 1700000000000;
+/** 手动时钟的世界 → 它的调度器。 */
+const manualClocks = new WeakMap<object, ManualScheduler>();
+/** 手动时钟的世界 → 条件是否满足（StrictMode 第二次跑副作用时沿用第一次的结果）。 */
+const manualResults = new WeakMap<object, boolean>();
 
 const state = {
   assetsReady: false,
@@ -511,7 +525,15 @@ function nextFrame(): Promise<void> {
 }
 
 function Fixture() {
-  const [world] = useState(() => createDemoWorld({ seed: PARAMS.seed }));
+  const [world] = useState(() => {
+    if (!PARAMS.manualClock) {
+      return createDemoWorld({ seed: PARAMS.seed });
+    }
+    const scheduler = createManualScheduler(MANUAL_CLOCK_START);
+    const manual = createWorldSimulation({ seed: PARAMS.seed, scheduler });
+    manualClocks.set(manual, scheduler);
+    return manual;
+  });
   const snapshot = useSyncExternalStore(world.subscribe, world.getSnapshot);
   const [selected, setSelected] = useState<EmployeeId | null>(PARAMS.selected);
   const [collapsed, setCollapsed] = useState(PARAMS.collapsed);
@@ -549,7 +571,33 @@ function Fixture() {
       setSettled(true);
     };
     world.start();
+    const scheduler = manualClocks.get(world);
     const poll = window.setInterval(() => {
+      if (finished) {
+        return;
+      }
+      if (PARAMS.manualClock && scheduler !== undefined) {
+        // 手动时钟：第一次轮询时把世界推进到条件满足（或到上限），不依赖真实时间。
+        // 推进放在轮询里而不是在副作用里同步做：StrictMode 会先跑一遍再清理，
+        // 第一遍的轮询会被清掉，实际推进发生在第二次启动之后，和实时路径的启动顺序一致。
+        const stored = manualResults.get(world);
+        if (stored !== undefined) {
+          finish(stored);
+          return;
+        }
+        let met = condition === undefined;
+        const limit = condition !== undefined ? PARAMS.maxWaitMs : PARAMS.runMs;
+        for (let elapsed = 100; elapsed <= limit; elapsed += 100) {
+          scheduler.advance(100);
+          if (condition?.(world.getSnapshot()) === true) {
+            met = true;
+            break;
+          }
+        }
+        manualResults.set(world, met);
+        finish(met);
+        return;
+      }
       if (condition?.(world.getSnapshot()) === true) {
         finish(true);
       }

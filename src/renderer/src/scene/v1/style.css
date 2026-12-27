@@ -1,0 +1,38 @@
+:root{font:14px -apple-system,"PingFang SC",sans-serif;background:#111b23;color:#eee5d3;color-scheme:dark;--gold:#ffc17b;--rule:#ffffff1c}
+*{box-sizing:border-box}body{margin:0;height:100svh;display:flex;flex-direction:column;overflow:hidden}
+header,footer,.identity,nav,footer div,#camera,label{display:flex;align-items:center}
+header,footer{background:#111a22;position:relative;z-index:2;justify-content:space-between;padding:0 30px;gap:12px;flex:none}
+header{height:76px;border-bottom:1px solid var(--rule)}.identity{gap:12px}.identity strong{font-size:18px;letter-spacing:2px}
+small,#frame,#zoom{font:11px Menlo,monospace;letter-spacing:1px}small{display:block;color:#a1acab;font-size:10px;margin-top:5px;letter-spacing:1.6px}
+nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:10px}nav button{height:100%}
+button,a,select{font:inherit;cursor:pointer;color:#cad0cd;background:none;border:0;text-decoration:none;white-space:nowrap;border-radius:8px;padding:10px 15px}
+button:hover,a:hover{color:white;background:#ffffff0d}button.on{color:var(--gold);background:#ffc17b18}
+nav button.on{border-bottom:3px solid var(--gold);border-radius:0;padding-top:13px;background:none}
+header a,#tools,#camera,#options,#selected{border:1px solid var(--rule);background:#16212be6;border-radius:10px;font-size:13px}
+main{flex:1;min-height:0;position:relative;background:radial-gradient(#ffffff0b 1px,transparent 1px) 0 0/18px 18px,radial-gradient(ellipse at 50% 53%,#415756,#253d46 48%,#15242e 83%);isolation:isolate}
+canvas{display:block;image-rendering:pixelated}
+#stage>canvas{position:absolute;inset:0;z-index:-1;touch-action:none}
+#sceneName,#inspect,#camera,#hint,#selected{position:absolute}
+#sceneName{left:34px;top:29px;pointer-events:none}#sceneName small{color:var(--gold)}h1{font:600 27px "Songti SC",serif;letter-spacing:3px;margin:9px 0}
+#sceneName span,#hint,#legend,#comparison p{color:#b9c6c3;font-size:12px}
+#inspect{top:30px;right:28px;text-align:right}#options{padding:10px 16px;width:190px;margin-top:6px}label{justify-content:space-between;height:36px}input{accent-color:var(--gold)}select{padding:5px;color:var(--gold)}
+#camera{bottom:24px;right:28px}#camera button{padding:9px 12px}#zoom{min-width:48px;text-align:center}
+#selected{bottom:68px;left:26px;padding:12px 17px;border-left:3px solid var(--gold)}
+#hint{bottom:30px;left:30px;pointer-events:none}
+footer{height:78px;border-top:1px solid var(--rule)}footer div{gap:3px}
+#lenses{background:#202d37;border-radius:10px;padding:4px}#lenses button{padding:8px 14px}
+#lenses .on{background:#37444a;color:#ffe0ae}
+#acts button.on:before{display:inline-block;content:"";width:7px;height:7px;margin-right:8px;background:var(--gold);border-radius:50%}
+#play{background:var(--gold);color:#273341;width:39px;font-weight:700;padding:10px 0}#frame{min-width:68px;text-align:center}#timeline button:not(#play){font-size:11px}
+#comparison{background:#192833;position:absolute;inset:0;text-align:center;z-index:1;overflow:auto;align-content:center}
+#samples{display:flex;justify-content:center;gap:1.6vw}figure{margin:0;background:#35454d;border:1px solid #526066;border-radius:14px;overflow:hidden}figcaption{background:#202e37;padding:13px;color:var(--gold)}
+#message{position:absolute;inset:47% 0 auto;text-align:center}
+body[data-mode="old"] :is(#inspect,#camera,#hint),body:not([data-mode="new"]) footer div{visibility:hidden}
+@media(max-width:1000px){header,footer{padding:0 12px}button{padding:9px}#sceneName{top:8px;left:12px}h1{font-size:18px}#inspect{top:15px;right:14px}#hint{bottom:13px;left:12px}#camera{bottom:9px;right:14px}#lenses button{padding:8px}}
+@media(max-width:800px){nav{position:static;transform:none;gap:2px}header a,.identity small,#hint{display:none}.identity{gap:4px}.identity strong{font-size:14px;letter-spacing:0}header{height:54px}button{font-size:12px;padding:7px}footer{height:100px;display:grid;grid-template-columns:1fr auto}#acts{grid-row:1;grid-column:span 2;justify-content:center}#sceneName span{display:none}#samples{flex-wrap:wrap}#frame{min-width:48px}}
+.close #sceneName,.close #hint{opacity:0}
+#sceneName,#hint{transition:opacity .2s}
+body[data-mode="compare"] footer{display:none}
+.labs{display:flex;gap:8px}
+@media(max-width:1080px){.labs a{padding:8px}.identity small{display:none}nav{gap:0}}
+@media(max-width:900px){nav{position:static;transform:none}.labs a{font-size:11px}}

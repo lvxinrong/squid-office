@@ -31,6 +31,8 @@ export class WorkspaceConversationController {
   private sequence = 0;
   private snapshot: WorkspaceConversationSnapshot;
   private restorePromise: Promise<void> | null = null;
+  private lastInventoryKind: "included" | "excluded" = "included";
+  private lastInventoryPage = 0;
 
   constructor(options: WorkspaceConversationControllerOptions) {
     this.gateway = options.gateway;
@@ -151,7 +153,7 @@ export class WorkspaceConversationController {
   private receiptText(receipt: WorkspaceOperationReceipt): string {
     if (receipt.confirmation) {
       const action = receipt.confirmation.operation === "create-workspace" ? "创建" : "导入";
-      return `${receipt.confirmation.summary}\n\n请明确回复“确认${action}”，也可以取消。`;
+      return `${receipt.confirmation.summary}\n\n${this.inventoryPreview(receipt.confirmation.inventory)}\n请明确回复“确认${action}”，也可以取消。`;
     }
     return receipt.message;
   }
@@ -182,6 +184,10 @@ export class WorkspaceConversationController {
       }
       if (/^(取消|算了|先不创建|先不导入|取消创建|取消导入)$/.test(body)) {
         this.append("assistant", "当前没有待取消的操作。");
+        return;
+      }
+      if (/^(确认创建|确认导入)$/.test(body)) {
+        this.append("assistant", "当前没有待确认的操作，旧确认已失效，请重新检查范围。");
         return;
       }
       if (/有哪些实验室|实验室列表|查看实验室|查询实验室/.test(body)) {
@@ -218,6 +224,8 @@ export class WorkspaceConversationController {
 
   private handleOperationReceipt(receipt: WorkspaceOperationReceipt): void {
     if (receipt.confirmation) {
+      this.lastInventoryPage = 0;
+      this.lastInventoryKind = "included";
       this.publish({ pending: receipt.confirmation });
       this.append("assistant", this.receiptText(receipt), true);
       return;
@@ -232,6 +240,10 @@ export class WorkspaceConversationController {
   private async handlePending(body: string): Promise<void> {
     const pending = this.snapshot.pending;
     if (!pending) return;
+    if (/纳入清单|排除清单|继续查看清单/.test(body)) {
+      this.showInventoryPage(body);
+      return;
+    }
     const confirmed =
       pending.operation === "create-workspace"
         ? body === "确认创建"
@@ -266,6 +278,7 @@ export class WorkspaceConversationController {
       /已提交|本地|工作树/.test(body) &&
       this.importScopeOf(body) !== pending.scope
     ) {
+      this.publish({ pending: null });
       const receipt = await this.gateway.prepareImport({
         scope: this.importScopeOf(body)
       });
@@ -289,6 +302,51 @@ export class WorkspaceConversationController {
     const negated = /不包含|不包括|不要|排除|无需|不带/.test(body);
     const includesLocal = /本地|工作树/.test(body) && /包含|包括|带上/.test(body);
     return includesLocal && !negated ? "working-tree" : "committed";
+  }
+
+  private inventoryPreview(inventory: WorkspaceConfirmation["inventory"]): string {
+    if (!inventory) return "";
+    const included = inventory.files.slice(0, 8).map((file) => file.path).join("、") || "（无）";
+    const excluded = inventory.skipped.slice(0, 8).map((file) => file.path).join("、") || "（无）";
+    return `纳入示例：${included}；排除示例：${excluded}。可回复“查看纳入清单”或“查看排除清单”分段核对。`;
+  }
+
+  private showInventoryPage(body: string): void {
+    const pending = this.snapshot.pending;
+    if (!pending?.inventory) {
+      this.append("assistant", "这项操作没有可展示的导入清单。");
+      return;
+    }
+    if (/排除/.test(body)) this.lastInventoryKind = "excluded";
+    if (/纳入/.test(body)) this.lastInventoryKind = "included";
+    const continuing = /继续/.test(body);
+    const page = continuing ? this.lastInventoryPage + 1 : 0;
+    const inventory = pending.inventory;
+    const entries =
+      this.lastInventoryKind === "included" ? inventory.files : inventory.skipped;
+    const pageSize = 20;
+    const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
+    if (page >= totalPages) {
+      this.append("assistant", "已经到清单最后一页。");
+      return;
+    }
+    this.lastInventoryPage = page;
+    const items = entries.slice(page * pageSize, (page + 1) * pageSize);
+    const title = this.lastInventoryKind === "included" ? "纳入" : "排除";
+    const detail = items
+      .map((item) => {
+        const changes = "changes" in item && item.changes.length > 0
+          ? ` [${item.changes.join("、")}]`
+          : "reason" in item
+            ? ` [${item.reason}]`
+            : "";
+        return `${item.path}${changes}`;
+      })
+      .join("；") || "（无）";
+    this.append(
+      "assistant",
+      `来源「${inventory.sourceName}」，${title}清单，第 ${page + 1}/${totalPages} 页：${detail}${page + 1 < totalPages ? "\n回复“继续查看清单”看下一页。" : ""}`
+    );
   }
 
   private async prepareImport(body: string): Promise<void> {

@@ -2,7 +2,7 @@
 
 > 状态：基础层已实现并通过 Node 测试；**Electron IPC、preload 和 React 对话面板尚未接入**，本轮没有修改现有 UI、主进程启动、preload 或 `squid-sandbox`。官方文档核对日期：2026-12-26。
 >
-> **D2 后续**：V0.0-D2 的 `ConversationManager`、显式作用域隔离、可恢复快照（seq）、完整 turn 上下文预算与使用量账本见 [conversation-manager.md](./conversation-manager.md)。D1 的 `LLMStreamEvent` / `ConversationService` 保留为单租户兼容接口；多工作区、员工身份与多会话接入请使用 D2。当前总测试 69 项（D1 34 项 + D2 35 项）。
+> **D2 后续**：V0.0-D2 的 `ConversationManager`、显式作用域隔离、可恢复快照（seq）、完整 turn 上下文预算与使用量账本见 [conversation-manager.md](./conversation-manager.md)。D1 的 `LLMStreamEvent` / `ConversationService` 保留为单租户兼容接口；多工作区、员工身份与多会话接入请使用 D2。当前总测试 75 项（D1 34 项 + D2 41 项）。
 
 ## 0. 范围与文件
 
@@ -16,7 +16,7 @@
 | `src/main/llm/electronCredentialStore.ts` | 把 Electron `safeStorage` 接到凭据存储的主进程适配器。 |
 | `src/main/llm/errors.ts` | `LLMError`、固定中文错误文案、HTTP 状态分类、Retry-After 解析。 |
 | `src/main/llm/index.ts` | 主进程 LLM 模块 barrel export。 |
-| `src/main/llm/__tests__/` | 34 个 D1 `node:test` 测试（D2 后总计 69 项，见 D2 文档）、FakeProvider/内存凭据存储、无依赖测试运行器。 |
+| `src/main/llm/__tests__/` | 34 个 D1 `node:test` 测试（D2 后总计 75 项，见 D2 文档）、FakeProvider/内存凭据存储、无依赖测试运行器。 |
 | `docs/llm-provider.md` | 本文档。 |
 
 没有修改 `src/main/index.ts`、`src/preload/index.ts`、`src/renderer/**`、`src/shared/index.ts`、`src/shared/bridge.ts`、`package.json` 或 `squid-sandbox`。`src/shared/llm.ts` 是新增的共享类型文件，目前需直接导入；是否从 `src/shared/index.ts` 重导出留给集成负责人决定。
@@ -365,7 +365,7 @@ const off = conversations.subscribe((event) => {
 
 | 验证 | 结果 |
 | --- | --- |
-| `node src/main/llm/__tests__/run-tests.mjs` | **69 tests / 69 pass / 0 fail / 0 skipped**（D1 34 项保留 + D2 35 项新增；`node:test`，临时目录编译执行） |
+| `node src/main/llm/__tests__/run-tests.mjs` | **75 tests / 75 pass / 0 fail / 0 skipped**（D1 34 项保留 + D2 41 项新增；`node:test`，临时目录编译执行） |
 | `pnpm typecheck`（`tsc -b`） | 通过（exit 0） |
 | `pnpm build` | 通过（exit 0；包含 typecheck 与 electron-vite build） |
 

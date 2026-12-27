@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type {
   Workspace,
@@ -19,6 +19,7 @@ import {
   isConfirmationId,
   isWorkspaceId,
   validateWorkspaceDisplayName,
+  verifySnapshotCompleteness,
   type WorkspaceFileCopier
 } from "./workspaceFiles";
 import {
@@ -58,6 +59,7 @@ function emptyReceipt(): WorkspaceOperationReceipt {
 
 export class WorkspaceService {
   private readonly now: () => number;
+  private readonly instanceId = randomUUID();
   private readonly selectDirectory: () => Promise<string | null>;
   private readonly copier: WorkspaceFileCopier | undefined;
   private readonly pending = new Map<string, PendingOperation>();
@@ -197,6 +199,11 @@ export class WorkspaceService {
     if (!["committed", "working-tree", "initial-snapshot"].includes(scope)) {
       return workspaceFailure("invalid-input", "不支持的导入范围。");
     }
+    for (const [pendingId, pendingOperation] of this.pending) {
+      if (pendingOperation.confirmation.operation === "import-workspace") {
+        this.pending.delete(pendingId);
+      }
+    }
     let sourceRoot: string | null;
     try {
       sourceRoot = await this.selectDirectory();
@@ -222,7 +229,7 @@ export class WorkspaceService {
       const baselineLabel = inventory.baseCommit
         ? `基准 ${inventory.baseCommit.slice(0, 12)}`
         : "无基准提交";
-      const summary = `${scopeLabel}；${baselineLabel}；${inventory.fileCount} 个文件，${inventory.totalBytes} 字节；暂存 ${inventory.stagedCount}、未暂存 ${inventory.unstagedCount}、未跟踪 ${inventory.untrackedCount}；排除 ${inventory.skipped.length} 项。确认后复制到受控目录，不写回源目录。`;
+      const summary = `来源「${inventory.sourceName}」；${scopeLabel}；${baselineLabel}；${inventory.fileCount} 个文件，${inventory.totalBytes} 字节；暂存 ${inventory.stagedCount}、未暂存 ${inventory.unstagedCount}、未跟踪 ${inventory.untrackedCount}；排除 ${inventory.skipped.length} 项。确认后复制到受控目录，不写回源目录。`;
       const confirmation = this.confirmationOf({
         confirmationId,
         operation: "import-workspace",
@@ -233,11 +240,6 @@ export class WorkspaceService {
         inventory,
         summary
       });
-      for (const [pendingId, pendingOperation] of this.pending) {
-        if (pendingOperation.confirmation.operation === "import-workspace") {
-          this.pending.delete(pendingId);
-        }
-      }
       this.pending.set(confirmationId, {
         confirmation,
         displayName,
@@ -379,6 +381,7 @@ export class WorkspaceService {
     const destination = join(this.options.root, pending.workspaceId);
     await rm(staging, { recursive: true, force: true });
     await mkdir(join(staging, "project"), { recursive: true });
+    await this.writeOperationLease(staging, pending);
     try {
       if (expected.scope === "committed") {
         for (const file of expected.files) {
@@ -394,15 +397,18 @@ export class WorkspaceService {
           const destinationFile = join(staging, "project", ...file.path.split("/"));
           await mkdir(dirname(destinationFile), { recursive: true });
           await writeFile(destinationFile, content, { flag: "wx" });
+          await this.writeOperationLease(staging, pending);
         }
       } else {
         await copyInventoryFiles({
           sourceRoot: pending.sourceRoot,
           destinationRoot: join(staging, "project"),
           files: expected.files,
-          copier: this.copier
+          copier: this.copier,
+          onFileCopied: () => this.writeOperationLease(staging, pending)
         });
       }
+      await verifySnapshotCompleteness(join(staging, "project"), expected.files);
       await rename(staging, destination);
       const record = this.recordOf(pending, {
         kind: expected.scope === "committed" ? "commit" : "snapshot",
@@ -493,17 +499,52 @@ export class WorkspaceService {
     }
   }
 
+  private async writeOperationLease(
+    staging: string,
+    pending: PendingOperation
+  ): Promise<void> {
+    const metadata = {
+      confirmationId: pending.confirmation.confirmationId,
+      workspaceId: pending.workspaceId,
+      ownerRunId: this.instanceId,
+      updatedAt: this.now()
+    };
+    await writeFile(join(staging, "operation.json"), JSON.stringify(metadata));
+  }
+
   private async cleanupStagingDirectories(): Promise<void> {
     const entries = await readdir(this.options.root, { withFileTypes: true });
     for (const entry of entries) {
-      if (
-        entry.isDirectory() &&
-        /^\.staging-ws-[0-9a-f-]{36}$/.test(entry.name)
-      ) {
+      if (!entry.isDirectory() || !/^\.staging-ws-[0-9a-f-]{36}$/.test(entry.name)) {
+        continue;
+      }
+      try {
+        const metadata = JSON.parse(
+          await readFile(join(this.options.root, entry.name, "operation.json"), "utf8")
+        ) as {
+          confirmationId: string;
+          workspaceId: string;
+          ownerRunId: string;
+          updatedAt: number;
+        };
+        if (
+          !isConfirmationId(metadata.confirmationId) ||
+          !isWorkspaceId(metadata.workspaceId) ||
+          entry.name !== `.staging-${metadata.workspaceId}` ||
+          typeof metadata.ownerRunId !== "string" ||
+          metadata.ownerRunId.length === 0 ||
+          !Number.isFinite(metadata.updatedAt) ||
+          this.running.has(metadata.confirmationId) ||
+          this.now() - metadata.updatedAt < WORKSPACE_CONFIRMATION_TTL_MS
+        ) {
+          continue;
+        }
         await rm(join(this.options.root, entry.name), {
           recursive: true,
           force: true
         });
+      } catch {
+        continue;
       }
     }
   }

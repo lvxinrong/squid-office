@@ -83,7 +83,7 @@ type ConversationRecordState =
     };
 
 interface ConversationSubscriptionRecord {
-  readonly listener: (event: ConversationEvent) => void;
+  readonly listener: (event: ConversationEvent) => unknown;
   readonly access: ConversationAccess;
   readonly record: ConversationRecord;
   active: boolean;
@@ -378,6 +378,19 @@ export class ConversationManager {
     return this.#snapshot(record);
   }
 
+  /**
+   * 只校验当前 send 授权和会话归属，不写入消息、不启动生成、不产生事件。
+   * 供幂等适配器在读取已有发送回执前复用 manager 的同一权威 validator。
+   */
+  assertSendAccess(
+    access: ConversationAccess,
+    conversationId: string
+  ): void {
+    this.#assertLive();
+    const normalizedAccess = this.#accessFor(access, "send");
+    this.#requireConversation(normalizedAccess, conversationId);
+  }
+
   listConversations(access: ConversationAccess): readonly ConversationSummary[] {
     this.#assertLive();
     const normalizedAccess = this.#accessFor(access, "list");
@@ -401,7 +414,7 @@ export class ConversationManager {
   subscribe(
     access: ConversationAccess,
     conversationId: string,
-    listener: (event: ConversationEvent) => void
+    listener: (event: ConversationEvent) => unknown
   ): ConversationSubscription {
     this.#assertLive();
     const normalizedAccess = this.#accessFor(access, "subscribe");
@@ -564,8 +577,15 @@ export class ConversationManager {
     if (state.kind !== "streaming" || typeof requestId !== "string") return false;
     if (state.request.requestId !== requestId) return false;
 
-    record.state = { kind: "idle" };
-    this.#cancelActive(record, state.request, "requested");
+    // Commit the state, ledger entry and terminal event before calling
+    // abort(): an abort listener may synchronously close, release or dispose
+    // the conversation/manager. The terminal is already in the queue, so it
+    // is delivered before any event produced by that re-entrant operation.
+    this.#batch(() => {
+      record.state = { kind: "idle" };
+      this.#recordCancelled(record, state.request, "requested");
+      state.request.controller.abort();
+    });
     return true;
   }
 
@@ -599,7 +619,7 @@ export class ConversationManager {
       record.messages = [];
       record.contextEpoch = oldEpoch + 1;
       if (active !== null) {
-        this.#cancelActive(record, active, "reset");
+        this.#recordCancelled(record, active, "reset");
       }
       this.#emit(record, (seq, at) => ({
         seq,
@@ -608,6 +628,9 @@ export class ConversationManager {
         type: "context-reset",
         clearedMessageCount
       }));
+      // Abort only after cancelled(old epoch) + context-reset(new epoch) are
+      // committed, so a synchronous abort listener cannot skip either event.
+      if (active !== null) active.controller.abort();
     });
   }
 
@@ -977,16 +1000,18 @@ export class ConversationManager {
             this.#removeSubscription(subscription);
             continue;
           }
+          let result: unknown;
           try {
-            subscription.listener(queued.event);
+            result = subscription.listener(queued.event);
           } catch (error) {
-            // A faulty subscriber must not affect other subscribers or the
-            // request lifecycle. Only its error name is logged, never data.
-            console.error(
-              "ConversationManager 监听器异常",
-              error instanceof Error ? error.name : "unknown"
-            );
+            this.#reportListenerFailure(error);
+            continue;
           }
+          // Do not await the listener: synchronous dispatch order must stay
+          // unchanged. A rejected promise returned by an async listener gets
+          // its own rejection handler so strict unhandled-rejection mode is
+          // not tripped; other subscribers and the request lifecycle continue.
+          this.#observeListenerResult(result);
         }
       }
     } finally {
@@ -998,6 +1023,36 @@ export class ConversationManager {
     if (!subscription.active) return;
     subscription.active = false;
     subscription.record.subscriptions.delete(subscription);
+  }
+
+  /** Only the error name is logged; never listener data, messages or stacks. */
+  #reportListenerFailure(error: unknown): void {
+    try {
+      console.error(
+        "ConversationManager 监听器异常",
+        error instanceof Error ? error.name : "unknown"
+      );
+    } catch {
+      // Diagnostics must not break event delivery.
+    }
+  }
+
+  /**
+   * Attach a rejection handler to thenables returned by a listener without
+   * awaiting them. Non-thenables (the normal synchronous case) are ignored.
+   */
+  #observeListenerResult(result: unknown): void {
+    if (result === null || (typeof result !== "object" && typeof result !== "function")) {
+      return;
+    }
+    try {
+      if (typeof (result as { readonly then?: unknown }).then !== "function") return;
+      void Promise.resolve(result).catch((error: unknown) => {
+        this.#reportListenerFailure(error);
+      });
+    } catch (error) {
+      this.#reportListenerFailure(error);
+    }
   }
 
   #recordUsage(
@@ -1023,12 +1078,18 @@ export class ConversationManager {
     });
   }
 
-  #cancelActive(
+  /**
+   * Commit a cancelled request's ledger entry and terminal event. The caller
+   * must be inside #batch and must call request.controller.abort() only after
+   * this returns (and after any conversation-level event is queued). An abort
+   * listener can synchronously mutate the manager; it must never be able to
+   * remove subscribers before this terminal event is queued.
+   */
+  #recordCancelled(
     record: ConversationRecord,
     request: ActiveRequestState,
     reason: "requested" | "closed" | "reset" | "workspace-released" | "manager-disposed"
   ): void {
-    request.controller.abort();
     this.#recordUsage(record, request, {
       outcome: "cancelled",
       usage: null,
@@ -1058,7 +1119,7 @@ export class ConversationManager {
       record.state.kind === "streaming" ? record.state.request : null;
     record.state = { kind: "closed", reason, closedAt: this.#now() };
     if (active !== null) {
-      this.#cancelActive(record, active, reason);
+      this.#recordCancelled(record, active, reason);
     }
     this.#emit(record, (seq, at) => ({
       seq,
@@ -1068,6 +1129,9 @@ export class ConversationManager {
       reason
     }));
     record.subscriptions.clear();
+    // The cancelled + closed events have already captured their delivery
+    // targets and are queued. Notify abort listeners only now.
+    if (active !== null) active.controller.abort();
   }
 
   async #run(
@@ -1179,23 +1243,26 @@ export class ConversationManager {
     error: unknown
   ): void {
     const safeError = toLLMError(error);
-    record.state = { kind: "idle" };
-    request.controller.abort();
-    this.#recordUsage(record, request, {
-      outcome: "failed",
-      usage: null,
-      usageUnknownReason: "request-not-completed",
-      finishReason: null,
-      error: safeError.toInfo()
+    this.#batch(() => {
+      record.state = { kind: "idle" };
+      this.#recordUsage(record, request, {
+        outcome: "failed",
+        usage: null,
+        usageUnknownReason: "request-not-completed",
+        finishReason: null,
+        error: safeError.toInfo()
+      });
+      this.#emit(record, (seq, at) => ({
+        seq,
+        at,
+        ...this.#envelope(record),
+        type: "error",
+        requestId: request.requestId,
+        error: safeError.toInfo(),
+        partialText: request.partialText
+      }));
+      // Commit failed state + error event before notifying abort listeners.
+      request.controller.abort();
     });
-    this.#emit(record, (seq, at) => ({
-      seq,
-      at,
-      ...this.#envelope(record),
-      type: "error",
-      requestId: request.requestId,
-      error: safeError.toInfo(),
-      partialText: request.partialText
-    }));
   }
 }

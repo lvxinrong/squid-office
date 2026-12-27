@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>乌贼研究院 · 窗边的一天</title><link rel="icon" href="data:,"></head>
+<body>
+<header>
+<div class="identity"><svg width="39" height="39" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#ffba74" d="M9 1h2v2h2v2h2v2h2v2h2v3h-3v4h2v2h-5v-4h-2v5H9v-5H7v4H2v-2h2v-4H1V9h2V7h2V5h2V3h2Z"/><path fill="#222730" d="M6 9h2v3H6zm6 0h2v3h-2z"/></svg><div><strong>乌贼研究院</strong><small>SQUID INSTITUTE</small></div></div>
+<nav><button id="new" class="on">新版全景</button><button id="old">旧版全景</button><button id="compare">高清对照</button></nav>
+<div class="labs"><a target="_blank" rel="noopener" href="./inky.html">知墨 P0　↗</a><a target="_blank" rel="noopener" href="./lab.html">角色实验室　↗</a></div>
+</header>
+<main id="stage">
+<div id="message">正在铺设木地板…</div>
+<div id="sceneName"><small>OF–001　 /　 V1</small><h1>窗边的一天</h1><span>模拟演示 · 午后</span></div>
+<div id="inspect"><button id="tools">显示检查　＋</button><section hidden id="options"><label>图集规格<select id="resolution"><option>256</option><option>128</option><option>64</option></select></label>
+<label>包围盒<input id="bounds" type="checkbox"></label><label>脚底锚点<input id="pivot" type="checkbox"></label><label>接触点<input id="track" type="checkbox"></label><label>大宝小憩<input id="sleep" type="checkbox"></label><label>窗光与台灯<input id="light" type="checkbox" checked></label></section></div>
+<div id="comparison" hidden><h2>同一姿势，三档图集</h2><p id="legend"></p><div id="samples"></div><p>知墨 · 东南待机第 1 帧　 /　512 源帧 → 256 制作帧 → 三档图集　 /　最近邻显示</p></div>
+<div id="selected" hidden></div>
+<div id="camera"><button id="less" aria-label="缩小">−</button><span id="zoom">100%</span><button id="more" aria-label="放大">＋</button><button id="reset" title="恢复全景">复位</button></div>
+<div id="hint">点选员工　·　拖动观察　·　滚轮缩放</div>
+</main>
+<footer>
+<div id="lenses"><button class="on">全景</button><button>工位</button><button>特写</button></div>
+<div id="acts"><button class="on">待机</button><button>行走</button><button>敲键盘</button><button>写《墨迹》</button><button>摸大宝</button></div>
+<div id="timeline"><button id="back" aria-label="上一帧">◀</button><button id="play" aria-label="暂停">Ⅱ</button><button id="forward" aria-label="下一帧">▶</button><span id="frame"></span></div>
+</footer>
+<script type="module" src="./main.ts"></script></body></html>

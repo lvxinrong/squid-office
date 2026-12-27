@@ -278,11 +278,33 @@ export async function copyInventoryFiles(input: {
   readonly destinationRoot: string;
   readonly files: readonly WorkspaceInventoryFile[];
   readonly copier?: WorkspaceFileCopier;
+  readonly onFileCopied?: () => Promise<void>;
 }): Promise<void> {
   const copier = input.copier ?? defaultWorkspaceFileCopier;
   for (const file of input.files) {
     safeRelativePath(file.path);
     await copier(input.sourceRoot, input.destinationRoot, file);
+    await input.onFileCopied?.();
+  }
+}
+
+export async function verifySnapshotCompleteness(
+  root: string,
+  expectedFiles: readonly WorkspaceInventoryFile[]
+): Promise<void> {
+  const actual = await inspectDirectory(root);
+  if (actual.skipped.length > 0) {
+    throw new WorkspaceError("import-failed", "副本包含确认范围之外的文件。");
+  }
+  if (actual.files.length !== expectedFiles.length) {
+    throw new WorkspaceError("import-failed", "副本文件数量与确认清单不一致。");
+  }
+  const actualByPath = new Map(actual.files.map((file) => [file.path, file]));
+  for (const expected of expectedFiles) {
+    const file = actualByPath.get(expected.path);
+    if (!file || file.size !== expected.size || file.sha256 !== expected.sha256) {
+      throw new WorkspaceError("import-failed", `副本与确认清单不一致：${expected.path}`);
+    }
   }
 }
 

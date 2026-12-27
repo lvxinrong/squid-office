@@ -271,6 +271,7 @@ export function createOfficeStageRuntime(
 
       const candidate = await options.createScene({
         stage: application.stage,
+        canvas: application.canvas,
         onSelectEmployee: options.onSelectEmployee
       });
       if (disposed) {

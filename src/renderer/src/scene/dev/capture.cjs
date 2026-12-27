@@ -55,6 +55,22 @@ const {
 // 关键：镜头窗口销毁后不能让 Electron 自己结束进程，验收任务必须继续跑完。
 app.on("window-all-closed", () => {});
 
+/**
+ * 焦点轨迹：应用级的焦点事件全局监听，按"当前镜头"归账。
+ * 只在截图后采样一次不够，窗口可能在启动或加载过程中短暂获得过焦点。
+ */
+let currentTrace = null;
+
+function recordFocusEvent(type) {
+  if (currentTrace === null) {
+    return;
+  }
+  currentTrace.events.push({ type, atMs: Date.now() - currentTrace.startedAt });
+}
+
+app.on("browser-window-focus", () => recordFocusEvent("app-focus"));
+app.on("activate", () => recordFocusEvent("app-activate"));
+
 const READY_TIMEOUT_MS = 240000;
 const ATTEMPTS = 2;
 
@@ -91,47 +107,62 @@ const EVIDENCE_PROBES = ["assistant", "researcher", "reviewer"].flatMap((id) => 
 ]);
 
 /**
- * 猫趴键盘的证据镜头：三个工位各两张（员工在座、员工离开）。
+ * 猫趴键盘的镜头：三个工位各两张（员工在座、员工离开）。
  * 种子与等待上限来自离线搜索（node_modules/.cache/squid-seed-search）：
  * 猫只有在监工之后才会去趴键盘，所以要等世界跑到那一刻。
- * 搜索按夹具在 StrictMode 下的真实启动方式（start → stop → start）重放，
- * 并用真实系统时钟复核（realtime.cjs），挑条件持续 1 秒以上的种子，实时运行才不会错过。
+ *
+ * 两组镜头：
+ *   probe-cat-replay-*    手动时钟回放（clock=manual）：世界按固定起点、每步 100 毫秒推进，
+ *                         推进到条件满足就停，结果可重复，是工位证据的主来源。
+ *   probe-cat-keyboard-*  真实时钟冒烟：保留实时路径，验证真实时间下也能走到同一状态。
+ *
  * 都是探针，默认不执行，只在 --only 显式选中时跑。
  */
-const CAT_KEYBOARD_PROBES = [
+const CAT_SEEDS = [
   { id: "assistant", seed: 8, awaySeed: 16 },
   { id: "researcher", seed: 102, awaySeed: 102 },
   { id: "reviewer", seed: 7, awaySeed: 33 }
-].flatMap((item) => [
-  {
-    name: "probe-cat-keyboard-" + item.id,
-    ...CLOSEUP,
-    query:
-      "panel=collapsed&select=none&zoom=6&focus=desk-" +
-      item.id +
-      "&until=cat-keyboard-" +
-      item.id +
-      "&seed=" +
-      item.seed +
-      "&maxwait=180000",
-    clip: true,
-    probe: true
-  },
-  {
-    name: "probe-cat-keyboard-" + item.id + "-away",
-    ...CLOSEUP,
-    query:
-      "panel=collapsed&select=none&zoom=6&focus=desk-" +
-      item.id +
-      "&until=cat-keyboard-" +
-      item.id +
-      "-away&seed=" +
-      item.awaySeed +
-      "&maxwait=180000",
-    clip: true,
-    probe: true
-  }
-]);
+];
+
+function catKeyboardShots(namePrefix, extraQuery) {
+  return CAT_SEEDS.flatMap((item) => [
+    {
+      name: namePrefix + item.id,
+      ...CLOSEUP,
+      query:
+        "panel=collapsed&select=none&zoom=6&focus=desk-" +
+        item.id +
+        "&until=cat-keyboard-" +
+        item.id +
+        "&seed=" +
+        item.seed +
+        "&maxwait=180000" +
+        extraQuery,
+      clip: true,
+      probe: true
+    },
+    {
+      name: namePrefix + item.id + "-away",
+      ...CLOSEUP,
+      query:
+        "panel=collapsed&select=none&zoom=6&focus=desk-" +
+        item.id +
+        "&until=cat-keyboard-" +
+        item.id +
+        "-away&seed=" +
+        item.awaySeed +
+        "&maxwait=180000" +
+        extraQuery,
+      clip: true,
+      probe: true
+    }
+  ]);
+}
+
+/** 手动时钟回放：工位证据的主来源。 */
+const CAT_REPLAY_PROBES = catKeyboardShots("probe-cat-replay-", "&clock=manual");
+/** 真实时钟冒烟：保留实时路径。 */
+const CAT_KEYBOARD_PROBES = catKeyboardShots("probe-cat-keyboard-", "");
 
 /**
  * 镜头表：名字、窗口内容区尺寸、查询参数、是否只截取夹具给出的取景框、是否真实点选。
@@ -171,6 +202,7 @@ const SHOTS = [
     probe: true
   },
   ...EVIDENCE_PROBES,
+  ...CAT_REPLAY_PROBES,
   ...CAT_KEYBOARD_PROBES
 ];
 
@@ -262,6 +294,8 @@ async function clickEmployee(win, id) {
 }
 
 async function captureShot(shot, options, outDir) {
+  const trace = { startedAt: Date.now(), samples: [], events: [] };
+  currentTrace = trace;
   const win = new BrowserWindow({
     width: shot.width,
     height: shot.height,
@@ -277,6 +311,20 @@ async function captureShot(shot, options, outDir) {
       backgroundThrottling: false
     }
   });
+
+  win.on("focus", () => recordFocusEvent("window-focus"));
+  win.on("blur", () => recordFocusEvent("window-blur"));
+
+  /** 在镜头生命周期的某个阶段采样一次焦点状态。 */
+  const sampleFocus = (stage) => {
+    trace.samples.push({
+      stage,
+      focused: win.isFocused(),
+      appActive: app.isActive(),
+      visible: win.isVisible()
+    });
+  };
+  sampleFocus("创建窗口后");
 
   const pageErrors = [];
   const assetErrors = [];
@@ -299,17 +347,21 @@ async function captureShot(shot, options, outDir) {
   try {
     const url = options.base + (shot.query ? "?" + shot.query : "");
     await win.loadURL(url);
+    sampleFocus("页面加载完成");
     const status = await waitForReady(win);
+    sampleFocus("首次就绪");
     validateStatus(shot, status, "首次就绪");
 
     let click = null;
     if (shot.click) {
       click = await clickEmployee(win, shot.click);
+      sampleFocus("点选后");
     }
     await sleep(500);
 
     // 点击和动画稳定之后状态可能已经变了：截图前重新完整校验一次。
     const finalStatus = await readStatus(win);
+    sampleFocus("截图前");
     validateStatus(shot, finalStatus, "截图前");
     if (shot.click) {
       const after = { sceneSelected: finalStatus.selected, panel: await readPanel(win) };
@@ -340,9 +392,10 @@ async function captureShot(shot, options, outDir) {
       click.afterCapture = after;
     }
 
+    sampleFocus("截图后");
     const focused = win.isFocused();
     const appActive = app.isActive();
-    validateFocus({ focused, appActive, headed: options.headed });
+    validateFocus({ focused, appActive, headed: options.headed, trace });
 
     const size = image.getSize();
     const dpr = finalStatus.devicePixelRatio;
@@ -363,6 +416,7 @@ async function captureShot(shot, options, outDir) {
       mode: options.headed === true ? "headed" : "hidden",
       focused,
       appActive,
+      focusTrace: { samples: trace.samples, events: trace.events },
       assetErrors,
       clipped: Boolean(focus),
       clip: focus,
@@ -390,6 +444,8 @@ async function captureShot(shot, options, outDir) {
     );
     return record;
   } finally {
+    sampleFocus("销毁前");
+    currentTrace = null;
     win.destroy();
   }
 }

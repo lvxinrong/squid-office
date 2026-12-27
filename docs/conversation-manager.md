@@ -4,6 +4,8 @@
 
 本文档是 D2 的设计与使用说明。[V0.0-D1 文档](./llm-provider.md) 仍然描述 Provider、凭据和 D1 单租户接口；**新的多工作区接入请使用 `ConversationManager`**。
 
+> **第 2 轮返工**：老墨第 1 轮验收退回的两项 P1 已修复——（1）取消/失败等路径在调用 `abort()` 前必须先提交状态、usage 账本和请求终态事件，abort 监听器同步 close/release/dispose 不得抢走订阅者或清空用量；（2）同步/异步监听器隔离：listener 返回 thenable 时附加拒绝处理但不 await、不改变同步派发顺序。永久回归见 `conversationAbortReentrancy.test.ts` 与 `conversationListenerRejection.test.ts`。
+
 ## 0. 变更摘要
 
 新增：
@@ -18,6 +20,7 @@
 - `src/main/llm/__tests__/conversationUsage.test.ts`
 - `src/main/llm/__tests__/conversationLifecycle.test.ts`
 - `src/main/llm/__tests__/conversationLifecycle.stress.test.ts`
+- 第 2 轮返工回归：`conversationAbortReentrancy.test.ts`、`conversationListenerRejection.test.ts`
 - `src/main/llm/__tests__/fakeWorkspace.ts`、`managerHelpers.ts`（测试替身与虚拟时间）
 - 本文档。
 
@@ -214,10 +217,10 @@ sequenceDiagram
     Host->>Manager: cancelRequest(access, conversationId, r1)
     Manager->>Gate: isAuthorized(access, "cancel")
     Manager->>Manager: state.request===r1 ? state=idle；清空 active
+    Manager->>Manager: ledger 记录 cancelled（usage=null, unknown）；seq++；enqueue cancelled
     Manager->>Manager: r1.controller.abort()
-    Manager->>Manager: ledger 记录 cancelled（usage=null, unknown）
-    Manager->>Manager: seq++
-    Manager-->>Sub: cancelled(r1, reason="requested", partialText 当前值)
+    Note over Manager: abort 监听器若同步 close/release/dispose，只能把 closed 排到 cancelled 后（终态已入队、订阅 targets 已固定）
+    Manager-->>Sub: cancelled(r1, reason="requested", partialText 当前值)；同步重入操作产生的事件在其后
     Host->>Manager: sendMessage(..., r2)
     Manager->>Manager: state=streaming(r2)，seq 继续增长
     Provider-->>Manager: r1 迟到的 text-delta 或 completed
@@ -229,12 +232,14 @@ sequenceDiagram
 
 同一路径也用于：
 
-- `closeConversation` / `releaseWorkspace` / `dispose`：先设置状态，再 abort、记录 cancelled，最后 `closed`。
-- `resetConversation`：先设置 idle 并 epoch+1、清空 messages，再 `cancelled(reset, old epoch)`、`context-reset(new epoch)`。
+- `closeConversation` / `releaseWorkspace` / `dispose`：先设置 closed、记录 cancelled 用量、把 `cancelled` 和 `closed` 依次入队，最后才 abort；abort 监听器同步执行的其他操作只能把事件排在它们之后。
+- `resetConversation`：先设置 idle 并 epoch+1、清空 messages，把 `cancelled(reset, old epoch)`、`context-reset(new epoch)` 入队，最后才 abort。
 - provider 超时：provider 抛 `LLMError("timeout")`，Manager 走 `error`（与用户取消的 `cancelled` 区分）。
 - provider 在取消后继续迭代：每次循环前和每次 delta 事件后都检查 `state.request === request`；for-await 退出时会关闭 provider 迭代器。旧回调不参与新请求的任何状态。
 
 `cancelRequest` 与 `closeConversation` 的第二次调用分别返回 `false`、`false`，不重复计数、不重复发事件。错误 requestId 的取消也是 `false`，不能取消新的请求。
+
+**abort 重入的提交顺序（第 2 轮修复）**：所有会触发 `AbortController.abort()` 的路径，都必须在 `abort()` 之前完成内部状态变更、ledger 写入和请求终态事件入队（捕获目标订阅）。终态事件在 batch/事件队列末尾派发；因此 abort 监听器同步调用 close/release/dispose 只能产生排在终态之后的 closed/后续事件，不能抢走请求终态、清空其 targets 或让已取消请求重写 ledger。dispose 仍会清空 ledger；所以取消触发 abort → dispose 后 `getManagerStats.usageRecordCount` 为 0。
 
 ## 7. 工作区隔离设计
 
@@ -371,14 +376,14 @@ type ConversationScope =
 ## 10. 资源清理机制
 
 - **状态联合**：`idle | streaming(request) | closed(reason, closedAt)` 是唯一事实源；没有互相依赖的布尔值。
-- **取消**：`cancelRequest(access, id, requestId)` 只匹配当前活跃请求的旧 requestId，成功后清空 active、`abort()`、写一条 cancelled 用量、发一个 cancelled 终态；重复调用 `false`。
-- **关闭**：状态先变 closed，再 abort + 记 cancelled + 发 closed；清空该 conversation 的订阅集合。closed 记录只保留可读快照，直到 workspace release / dispose。
-- **重置**：状态 idle、messages 清空、`contextEpoch++`、abort 旧请求；旧请求无法再写。订阅保留（会收到 reset）。
+- **取消**：`cancelRequest(access, id, requestId)` 只匹配当前活跃请求的旧 requestId；成功后先清空 active、写 cancelled 用量、把 cancelled 终态入队，再 `abort()`，最后批量派发。重复调用 `false`。abort 监听器同步 close/release/dispose 时，它产生的事件排在 cancelled 后，不会抢走终态。
+- **关闭**：先把状态变 closed、记录 cancelled（如有）、依次入队 cancelled/closed 并清空该 conversation 的订阅集合，然后才 abort（若活跃）。closed 记录只保留可读快照，直到 workspace release / dispose。
+- **重置**：先设置 idle、清空 messages、`contextEpoch++`，入队 cancelled(reset) 和 context-reset，再 abort 旧请求；旧请求无法再写。订阅保留（会收到 reset）。
 - **释放工作区**：批量关闭该 workspace 的所有记录，清空订阅并删除记录；不影响其他 scope；返回数量。重复调用返回 0。
 - **dispose**：幂等，标记 disposed → 批量关闭所有记录（发 cancelled/closed）→ 清空 conversations、ledger、subscriptions。disposed 之后所有与会话有关的操作（含 usage）抛 `invalid-request`；`getManagerStats(access)` 仍可在 stats 授权下查看归零计数，用于验证。
 - **订阅者**：`unsubscribe` 幂等；事件队列保存的是当时的目标订阅引用，但投递前检查 `active` 与 `subscribe` 授权；被撤销权限/退订的目标不会再收到。关闭/释放后 record 的订阅 Set 清空。
 - **事件队列**：`#emit` 先分配 seq / 更新 updatedAt / 固定目标订阅，再入队。若此时正在派发或处于批量操作中，新事件排队，避免监听器重入导致 `cancelled` 先于 `started` 到达其他监听器。队列在每次同步操作末尾排空。
-- **监听器异常**：每个 listener 单独 try/catch，异常只记录 error.name，不影响其他 listener、不打断生命周期。`console.error` 不记录事件内容。
+- **监听器异常**：每个 listener 的同步抛错单独 try/catch；listener 返回的 thenable/Promise 会单独附加 rejection handler，**不 await**、不改变同步派发顺序，也不让严格未处理拒绝模式把进程拉崩。两类异常都只记录 `error.name`（或 `"unknown"`），不影响其他 listener、不打断生命周期，`console.error` 不记录消息正文或异常详情。
 - **事件不会丢失的恢复方式**：没有 replay buffer。订阅返回 `cursor`（= snapshot.lastSeq）与当前快照；之后的事件 seq > cursor。取消订阅期间错过的变化通过重新订阅返回的**完整快照**恢复（包含 `activeRequest.partialText`），不依赖重放。这样也避免重复/迟到事件；消费者应忽略任何 `seq <= cursor` 或旧 `contextEpoch` 的事件。
 - **provider 迭代器**：成功 terminal 后从 for-await 返回会关闭迭代器；取消/关闭/reset 后检查 request 身份后返回/丢弃。Manager 自己不创建定时器；provider 的超时 timer / AbortController 清理由 D1 provider 的 finally 负责，Manager 只传 AbortSignal 并在终态 abort。
 - **容量**（构造参数，均为正整数）：`maxConversations` 默认 128，`maxActiveRequests` 默认 8，`maxSubscriptionsPerConversation` 默认 32。超限同步抛 `LLMError("capacity-exceeded")`，不改变状态、不发事件。closed 记录直到 releaseWorkspace 仍计入会话容量；subscription 上限按 conversation 计。测试覆盖超限、取消/释放后的恢复。
@@ -509,7 +514,7 @@ new ConversationManager({
 | `getConversation(access, conversationId): ConversationSnapshot` | 读当前快照；closed 仍可读；被 release 后不存在。 |
 | `listConversations(access): readonly ConversationSummary[]` | 仅 scope + 同 employee 的会话摘要；包含 closed；不含消息内容。 |
 | `sendMessage(access, conversationId, { content, context? }): ConversationSendReceipt` | 同步接受；重复/超限等同步抛错；随后通过事件回调返回 async 进度。 |
-| `subscribe(access, conversationId, listener): ConversationSubscription` | 返回 `{ conversationId, cursor, snapshot, unsubscribe() }`；closed 拒订。 |
+| `subscribe(access, conversationId, listener): ConversationSubscription` | 返回 `{ conversationId, cursor, snapshot, unsubscribe() }`；closed 拒订。listener 可为 async 函数；其返回 Promise 的拒绝被隔离，不 await、不改变同步派发顺序。 |
 | `cancelRequest(access, conversationId, requestId): boolean` | 指定请求取消；不匹配/已终态 false。 |
 | `closeConversation(access, conversationId): boolean` | 首次 true；已 closed false。 |
 | `resetConversation(access, conversationId): void` | 清空消息 + epoch++；活跃请求先 cancelled(reset)。 |
@@ -649,17 +654,19 @@ if (stillActive()) manager.cancelRequest(access, conversation.conversationId, re
 
 | 命令 | 结果 |
 | --- | --- |
-| `node src/main/llm/__tests__/run-tests.mjs` | **69 tests / 69 pass / 0 fail / 0 skipped** |
+| `node src/main/llm/__tests__/run-tests.mjs` | **75 tests / 75 pass / 0 fail / 0 skipped** |
 | `pnpm typecheck`（`tsc -b`） | 通过（exit 0） |
 | `pnpm build`（typecheck + electron-vite build） | 通过（exit 0） |
 | D1+D2 LLM 文件隔离类型检查（tsc CLI + 显式编译选项） | 通过（exit 0） |
 
 - 原有 34 项 D1 测试全部保留并通过；其中两条旧裁剪断言改为完整 turn 语义（不是删除或弱化：同时增加了无孤立 assistant 的断言）。
-- 新增 35 项 D2 测试：上下文 7 项、用量账本/Manager 用量 3 项、Manager 生命周期/隔离/恢复 19 项、生命周期/竞态 5 项、压力 1 项。
+- 新增 41 项 D2 测试：上下文 7 项、用量账本/Manager 用量 3 项、Manager 生命周期/隔离/恢复 19 项、生命周期/竞态 5 项、压力 1 项、abort 重入回归 5 项、异步 listener 严格模式回归 1 项。
 - 覆盖：两个工作区同一员工、同工作区不同员工、同员工多会话、研究院主会话、多请求并行/取消、工作区释放、旧请求迟到、生成中 reset/close/release/dispose、事件重入/重复终态、快照恢复、上下文预算与资料越权升级、非法作用域/越权访问、usage 缺失/重复/取消、监听器异常、重复 dispose、120 轮压力测试。
+- 第 2 轮补充回归：`conversationAbortReentrancy.test.ts` 验证取消触发的 abort 监听器同步 close/dispose/releaseWorkspace 时仍先收到 `cancelled` 再收到 `closed`（dispose 后所有计数为 0、用量不残留）；失败路径 abort 监听器同步 close 时先收到 `error` 再 `closed`、账本为 failed；普通 cancel 后再 close 的对照不变。`conversationListenerRejection.test.ts` 用 `--unhandled-rejections=strict` 子进程验证 async listener 抛拒绝时正常 listener 收到 `started → completed`、进程 exit 0，且异常日志不含异常详情。
 - 重点回放证据：`conversationLifecycle.test.ts` 中“重点回放：同员工两工作区交错生成；取消 A 后 B 完成；A 迟到回调不污染 B/新上下文”。断言了 A/B 各自 provider 请求上下文、事件序列、快照中 A 无半截 assistant、B 完成；A 的取消 usage 为 unknown 而非 0，B 的 usage 已计入，workspace/employee/run 用量分别正确；随后才恢复 A 的旧 provider gate，确认事件/状态不再变化。
 - 压力测试使用 `VirtualClock` + `VirtualScheduler` 与 FakeProvider，没有真实网络请求、真实 API Key 或真实时间等待；每轮校验 release 后 conversation/active/subscription/queue 计数归零。
 - 实测竞态还包括虚拟时间同一 tick 的 `timeout` 与 `completed` 两个分支、订阅权限撤销、回调内取消/发起新请求、completed 后晚到的 provider 数据、重复 terminal。
+- 老墨第 1 轮的独立复现脚本（未修改）在 `NODE_OPTIONS=--unhandled-rejections=strict` 下由 5/9 通过变为 **9/9 通过**（第 2 轮修复后复跑）。
 - 开发过程中曾观察到其他并行模块（workspaces / scene 测试）引起的全仓临时类型错误；结束前再次运行 `pnpm typecheck` 与 `pnpm build` 均已通过，且 `src/main/llm/**` + `src/shared/llm*.ts` 的隔离类型检查一直通过。没有通过修改其他负责人的模块来消除本模块的错误。
 
 ### 15.1 验证边界

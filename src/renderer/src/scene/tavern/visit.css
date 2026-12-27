@@ -1,0 +1,25 @@
+.below main{grid-template-columns:minmax(0,1fr)}
+.below :is(#roster,#chat,.camera,#expand,nav>button:not(.pass),.switch){display:none!important}
+.below:not(.ty-quiet) .room{grid-template-rows:minmax(0,1fr) 77px}
+.below canvas{pointer-events:none}
+.below #bar nav{margin-right:auto}
+.pass{color:var(--a);font-weight:600}
+.pass svg{width:18px}
+.teaRail{display:flex;gap:14px;align-items:center}
+.teaRail{justify-content:center;padding:8px 3vw;border-top:1px solid var(--line);background:var(--panel)}
+.teaRail div{margin-right:auto}
+.teaRail strong,.dialogue b{font:600 19px var(--serif);color:var(--a);letter-spacing:2px}
+.teaRail small{display:block;color:var(--muted);font-size:12px}
+.teaRail button{background:var(--inset);border:1px solid var(--line)}
+.teaRail button.invite{background:var(--a);color:var(--on)}
+.dialogue{bottom:14px;left:50%;transform:translateX(-50%);padding:10px 24px;font-size:15px;text-align:center;width:max-content;max-width:78%;pointer-events:none}
+.dialogue b{margin-right:14px;font-size:17px}
+.ty-quiet :is(.teaRail,.dialogue){display:none}
+@media(max-width:1120px){#bar nav .pass svg{display:none}.teaRail{gap:6px}.teaRail button{padding:0 8px}.teaRail strong{font-size:16px}}
+@media(max-width:950px){#bar nav [aria-current]:not(.pass){display:none}}
+@media(max-width:1160px){
+ .office-shell:has(.pass) #bar nav svg,.office-shell:has(.pass) .local svg{display:none}
+ .office-shell:has(.pass) #bar nav{gap:2px}
+}
+@media(max-width:1040px){.office-shell:has(.pass) .workspace{max-width:9vw}}
+.below .dialogue{z-index:2}

@@ -450,6 +450,60 @@ test("执行中取消返回忙碌，真实导入完成后不能改写为已取�
   assert.equal(service.listWorkspaces().length, 1);
 });
 
+test("恢复在途导入不会删除有效租约，缺项副本不能提交", async () => {
+  for (const kind of ["same-instance", "second-instance", "incomplete"]) {
+    const source = root();
+    const workspaceRoot = root();
+    write(source, "a.txt", "one");
+    write(source, "note.txt", "saved");
+    let releaseGate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+    let signalEntered!: () => void;
+    const entered = new Promise<void>((resolve) => {
+      signalEntered = resolve;
+    });
+    const { service } = serviceAt(workspaceRoot, source, {
+      copier: async (...args) => {
+        await defaultWorkspaceFileCopier(...args);
+        if (args[2].path === "a.txt") {
+          signalEntered();
+          await gate;
+        }
+      }
+    });
+    const pending = confirmation(await service.prepareImport("working-tree"));
+    const importing = service.confirmOperation(pending.confirmationId);
+    await entered;
+    try {
+      if (kind === "same-instance") {
+        await service.restoreWorkspaces();
+      } else if (kind === "second-instance") {
+        const other = new WorkspaceService({ root: workspaceRoot, now: () => 1_000_000 });
+        services.push(other);
+        await other.restoreWorkspaces();
+      } else {
+        rmSync(join(workspaceRoot, `.staging-${pending.workspaceId}`), {
+          recursive: true,
+          force: true
+        });
+      }
+    } finally {
+      releaseGate();
+    }
+    const result = await importing;
+    const project = join(workspaceRoot, pending.workspaceId, "project");
+    if (kind === "incomplete") {
+      assert.equal(result.ok, false);
+      assert.equal(service.listWorkspaces().length, 0);
+    } else {
+      assert.equal(result.ok, true);
+      assert.deepEqual(readdirSync(project).sort(), ["a.txt", "note.txt"]);
+    }
+  }
+});
+
 test("恢复会报告缺失目录、损坏数据库并清理中断暂存", async () => {
   const workspaceRoot = root();
   const { service } = serviceAt(workspaceRoot);
@@ -463,6 +517,15 @@ test("恢复会报告缺失目录、损坏数据库并清理中断暂存", async
   assert.ok(service.listWorkspaces().every((workspace) => !workspace.isOpen));
 
   mkdirSync(join(workspaceRoot, `.staging-${created.workspace!.workspaceId}`, "project"), { recursive: true });
+  writeFileSync(
+    join(workspaceRoot, `.staging-${created.workspace!.workspaceId}`, "operation.json"),
+    JSON.stringify({
+      confirmationId: pending.confirmationId,
+      workspaceId: created.workspace!.workspaceId,
+      ownerRunId: "interrupted-run",
+      updatedAt: 0
+    })
+  );
   await service.restoreWorkspaces();
   assert.equal(existsSync(join(workspaceRoot, `.staging-${created.workspace!.workspaceId}`)), false);
 
@@ -502,8 +565,15 @@ test("IPC 校验非法参数、未授权来源与不存在操作", async () => {
       handlers.delete(channel);
     }
   } as IpcMain;
-  const unregister = registerWorkspaceIpc(ipc, service);
-  const event = { senderFrame: { url: "file:///app/out/renderer/index.html" } } as IpcMainInvokeEvent;
+  const mainFrame = { url: "file:///app/out/renderer/index.html" };
+  const unregister = registerWorkspaceIpc(ipc, service, {
+    getWindow: () => ({ webContents: { id: 42, mainFrame } }),
+    productionUrl: mainFrame.url
+  });
+  const event = {
+    sender: { id: 42 },
+    senderFrame: mainFrame
+  } as IpcMainInvokeEvent;
   const call = async (channel: string, payload: unknown): Promise<WorkspaceOperationReceipt> => {
     const handler = handlers.get(channel);
     assert.ok(handler, channel);
@@ -520,15 +590,38 @@ test("IPC 校验非法参数、未授权来源与不存在操作", async () => {
     { displayName: "越权实验室" }
   )) as WorkspaceOperationReceipt;
   assert.equal(rejected.code, "invalid-input");
-  assert.equal(isTrustedWorkspaceSender("http://localhost:5173", false), false);
-  assert.equal(isTrustedWorkspaceSender("http://localhost:5173", true), true);
-  assert.equal(isTrustedWorkspaceSender("file:///tmp/out/renderer/index.html", false), true);
+  assert.equal(isTrustedWorkspaceSender("http://localhost:5173", { development: false }), false);
+  assert.equal(
+    isTrustedWorkspaceSender("http://localhost:5173/", {
+      development: true,
+      developmentOrigin: "http://localhost:5173/"
+    }),
+    true
+  );
+  assert.equal(
+    isTrustedWorkspaceSender("http://localhost:9999/", {
+      development: true,
+      developmentOrigin: "http://localhost:5173/"
+    }),
+    false
+  );
+  assert.equal(
+    isTrustedWorkspaceSender("file:///tmp/out/renderer/index.html", {
+      productionUrl: "file:///tmp/out/renderer/index.html"
+    }),
+    true
+  );
   assert.ok(untrusted);
   const nonWindow = (await untrusted(
     { sender: {}, senderFrame: { url: "file:///tmp/out/renderer/index.html" } } as IpcMainInvokeEvent,
     { displayName: "非主窗口实验室" }
   )) as WorkspaceOperationReceipt;
   assert.equal(nonWindow.code, "invalid-input");
+  const missingSender = (await untrusted(
+    { senderFrame: { url: "file:///tmp/out/renderer/index.html" } } as IpcMainInvokeEvent,
+    { displayName: "缺少发送者实验室" }
+  )) as WorkspaceOperationReceipt;
+  assert.equal(missingSender.code, "invalid-input");
   const valid = await call("workspaces:prepare-create", { displayName: "IPC 实验室" });
   assert.ok(valid.confirmation);
   const created = await call("workspaces:confirm-operation", {

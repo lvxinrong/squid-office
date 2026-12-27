@@ -426,18 +426,53 @@ function validateImageSize(size, expected, label) {
   }
 }
 
-/** 默认（隐藏窗口）模式不得抢占焦点；--headed 调试模式不做这个校验。 */
-function validateFocus({ focused, appActive, headed }) {
+/**
+ * 默认（隐藏窗口）模式不得抢占焦点；--headed 调试模式不做这个校验。
+ *
+ * 只看截图后的一个采样点不够：窗口可能在启动或加载过程中短暂获得过焦点。
+ * trace 记录整个镜头生命周期：各阶段的采样点，以及窗口与应用的焦点事件。
+ * 任何阶段采样到聚焦、或者出现过 focus / activate 事件，都算抢焦点。
+ */
+function validateFocus({ focused, appActive, headed, trace }) {
   if (headed === true) {
     return;
   }
+  const problems = [];
   if (focused === true || appActive === true) {
-    fail(
-      "默认截图模式不得抢占焦点：窗口聚焦=" +
-        String(focused) +
-        "，应用在前台=" +
-        String(appActive)
+    problems.push(
+      "截图后窗口聚焦=" + String(focused) + "，应用在前台=" + String(appActive)
     );
+  }
+  if (trace && typeof trace === "object") {
+    const samples = Array.isArray(trace.samples) ? trace.samples : [];
+    for (const sample of samples) {
+      if (sample && (sample.focused === true || sample.appActive === true)) {
+        problems.push(
+          "阶段「" +
+            String(sample.stage) +
+            "」窗口聚焦=" +
+            String(sample.focused) +
+            "，应用在前台=" +
+            String(sample.appActive)
+        );
+      }
+    }
+    const events = Array.isArray(trace.events) ? trace.events : [];
+    for (const event of events) {
+      if (!event) {
+        continue;
+      }
+      if (event.type === "window-focus") {
+        problems.push("窗口收到 focus 事件（+" + String(event.atMs) + " 毫秒）");
+      } else if (event.type === "app-focus") {
+        problems.push("应用收到 browser-window-focus 事件（+" + String(event.atMs) + " 毫秒）");
+      } else if (event.type === "app-activate") {
+        problems.push("应用收到 activate 事件（+" + String(event.atMs) + " 毫秒）");
+      }
+    }
+  }
+  if (problems.length > 0) {
+    fail("默认截图模式不得抢占焦点：" + problems.join("；"));
   }
 }
 
@@ -455,3 +490,6 @@ module.exports = {
   validateImageSize,
   validateStatus
 };
+
+/** 焦点轨迹里算作"抢焦点"的事件类型（导出给测试和截图脚本共用）。 */
+module.exports.FOCUS_EVENT_TYPES = ["window-focus", "app-focus", "app-activate"];

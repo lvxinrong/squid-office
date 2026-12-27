@@ -264,15 +264,25 @@ sequenceDiagram
 
 ## 12. 实施与验收记录
 
-- 世界回归 49 项、OfficeStage 回归 15 项、LLM 回归 69 项、主进程工作区测试 16 组、对话适配器测试 14 项全部通过。
+- 世界回归 49 项、OfficeStage 回归 15 项、LLM 回归 75 项、主进程工作区测试 17 组、对话适配器测试 17 项全部通过。
 - 主进程测试使用真实临时 SQLite 数据库与 Git 项目，覆盖敏感文件、符号链接、hooks/外部过滤器、源变化、复制失败、孤儿目录清理和损坏恢复。
 - 正式 Electron 使用独立临时存储目录完成：修改名称后创建、重复确认、查询列表、按 workspaceId 切换，以及关闭后恢复导入实验室。导入文件同时包含暂存和未跟踪内容，敏感文件没有进入受控目录。
 - 原生系统目录选择器不做桌面焦点自动化；其 Electron API 调用已接入，目录选择与后续导入的独立验证由无头业务测试和上述正式窗口验证共同覆盖。仍需人工做一次系统原生目录选择器冒烟测试。
+
+## 14. 第 3 轮恢复与范围加固
+
+- **在途导入租约**：`.staging-<workspaceId>/operation.json` 记录 confirmationId、workspaceId、ownerRunId 和 updatedAt。恢复只回收归属明确且已过期的中断租约；同实例或同根第二实例的活跃复制都不会被清理。
+- **最终副本完整性**：提交前调用 `verifySnapshotCompleteness`，逐项核对文件数量、大小和 SHA-256。即使外部删除或恢复清掉文件，缺项也返回 import-failed，绝不生成 ready 记录。
+- **范围重选**：主进程在目录选择开始前淘汰旧 import pending，控制器先清空旧 pending。取消、异常、无效路径或新盘点成功后，旧确认都不能执行；成功的新盘点生成新确认。
+- **确认清单**：确认前展示来源名称和纳入/排除示例，可用“查看纳入清单”“查看排除清单”“继续查看清单”分页核对。
+- **恢复一致性**：存在未登记 `ws-*` 目录时，恢复结果和后续 `listWorkspaces` 全部 `isOpen=false`，不会误报已打开。
+- **IPC 收尾**：不再接受无 sender 的调用。真实生产 BrowserWindow、完整 sender、主框架及精确生产文件 URL/开发源必须通过；测试夹具也使用完整事件。
+- **验证**：主进程 17 组、对话 17 项全部通过；`KM-001-r1.mjs` 与 `KM-001-r2.mjs` 均 **15/15 通过**。真实生产 BrowserWindow IPC 创建回执成功。
 
 ## 13. 第 2 轮加固记录
 
 - **数据保护**：缺库且已有项目目录时拒绝创建空登记库；缺库和未登记目录只报告不删除。`Workspace.status` 增加 `unavailable`，目录缺失时列表、恢复与打开统一为不可打开。
 - **Git 路径**：`WorkspaceInventory` 增加 `repositoryPrefix`，提交对象按仓库前缀读取，状态文件按所选目录相对路径盘点，未跟踪目录展开到单个文件。
 - **对话授权**：只有 `确认创建` / `确认导入` 能匹配对应操作；范围变化重新盘点并淘汰旧确认；只有明确打开指令才切换，目录名和重复项的 workspaceId 均用于消歧。
-- **执行与 IPC**：执行中或已完成操作返回 `operation-busy`，不得再返回 cancelled。IPC 增加 `WorkspaceIpcRegistrationOptions.getWindow`，正式主进程注入当前 BrowserWindow，同时校验 sender、主框架和开发/生产入口。
+- **执行与 IPC**：执行中或已完成操作返回 `operation-busy`，不得再返回 cancelled。IPC 必须提供完整 sender，主进程通过 `WorkspaceIpcRegistrationOptions.getWindow` 注入当前 BrowserWindow，同时校验 sender、主框架和精确的开发/生产入口；`productionUrl` 与 `developmentOrigin` 可显式覆盖默认值。
 - **验证**：项目主进程 16 组、对话 14 项全部通过；黑板独立脚本 `KM-001-r1.mjs` **15/15 通过**。真实生产 BrowserWindow IPC 创建回执成功，未登记项目及原始文件均保留。

@@ -20,6 +20,7 @@ class FakeGateway implements WorkspaceBridge {
   confirmCalls = 0;
   createCalls = 0;
   restoreError: WorkspaceRestoreResult["error"] = null;
+  importFailure: "cancelled" | "error" | null = null;
 
   private workspaceOf(confirmation: WorkspaceConfirmation): Workspace {
     return {
@@ -104,7 +105,42 @@ class FakeGateway implements WorkspaceBridge {
         this.pending.delete(id);
       }
     }
-    const confirmation = this.confirmationOf("import-workspace", "临时项目实验室", input.scope);
+    if (this.importFailure === "cancelled") {
+      return {
+        ok: true,
+        code: "cancelled",
+        message: "已取消目录选择",
+        confirmation: null,
+        workspace: null
+      };
+    }
+    if (this.importFailure === "error") {
+      return this.failure("import-failed", "模拟盘点失败");
+    }
+    const base = this.confirmationOf("import-workspace", "sample-repo", input.scope);
+    const confirmation = {
+      ...base,
+      inventory: {
+        scope: input.scope,
+        sourceType: "directory" as const,
+        sourceName: "sample-repo",
+        repositoryPrefix: "",
+        hasGitRepository: true,
+        hasCommits: true,
+        baseCommit: "abc123",
+        files: [
+          { path: "note.txt", size: 4, sha256: "saved", changes: ["unstaged" as const] },
+          { path: "drafts/local.txt", size: 10, sha256: "local", changes: ["untracked" as const] }
+        ],
+        fileCount: 2,
+        totalBytes: 14,
+        stagedCount: 0,
+        unstagedCount: 1,
+        untrackedCount: 1,
+        skipped: [{ path: ".env", reason: "sensitive" as const }],
+        fingerprint: base.fingerprint
+      }
+    };
     this.pending.set(confirmation.confirmationId, confirmation);
     return {
       ok: true,
@@ -417,4 +453,39 @@ test("导入后可用普通目录名重新打开，同名时列出可区分的 w
   const text = controller.getSnapshot().messages.at(-1)?.body ?? "";
   assert.ok(text.includes("workspaceId"));
   for (const id of before) assert.ok(text.includes(id));
+});
+
+for (const mode of ["cancelled", "error"] as const) {
+  test(`范围重选 ${mode} 后旧确认不能执行`, async () => {
+    const gateway = new FakeGateway();
+    const controller = controllerWith(gateway);
+    await controller.restore();
+    await controller.sendMessage("导入项目，包含本地改动");
+    const old = controller.getSnapshot().pending;
+    gateway.importFailure = mode;
+    await controller.sendMessage("改成只导入已提交版本");
+    assert.equal(controller.getSnapshot().pending, null);
+    assert.equal(
+      (await gateway.confirmOperation({ confirmationId: old!.confirmationId })).code,
+      "confirmation-not-found"
+    );
+    assert.equal(gateway.workspaces.length, 0);
+  });
+}
+
+test("确认前展示来源和纳入/排除清单，并支持继续查看", async () => {
+  const gateway = new FakeGateway();
+  const controller = controllerWith(gateway);
+  await controller.restore();
+  await controller.sendMessage("导入项目，包含本地改动");
+  const preview = controller.getSnapshot().messages.at(-1)?.body ?? "";
+  assert.ok(preview.includes("sample-repo"));
+  assert.ok(preview.includes("note.txt"));
+  assert.ok(preview.includes(".env"));
+  await controller.sendMessage("查看纳入清单");
+  assert.ok(controller.getSnapshot().messages.at(-1)?.body.includes("drafts/local.txt"));
+  await controller.sendMessage("查看排除清单");
+  assert.ok(controller.getSnapshot().messages.at(-1)?.body.includes(".env"));
+  await controller.sendMessage("继续查看清单");
+  assert.ok(controller.getSnapshot().messages.at(-1)?.body.includes("最后一页"));
 });

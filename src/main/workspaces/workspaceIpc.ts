@@ -1,4 +1,6 @@
 import type { IpcMain, IpcMainInvokeEvent } from "electron";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import type {
   WorkspaceImportScope,
   WorkspaceOperationReceipt
@@ -15,19 +17,15 @@ const IMPORT_SCOPES = new Set<WorkspaceImportScope>([
 
 export function isTrustedWorkspaceSender(
   url: string,
-  development = Boolean(process.env.ELECTRON_RENDERER_URL)
+  options: Omit<WorkspaceIpcRegistrationOptions, "getWindow"> = {}
 ): boolean {
-  if (url.includes("/out/renderer/index.html")) return true;
+  const productionUrl =
+    options.productionUrl ?? pathToFileURL(join(__dirname, "../renderer/index.html")).href;
+  if (url === productionUrl) return true;
+  const development = options.development ?? Boolean(process.env.ELECTRON_RENDERER_URL);
   if (!development) return false;
-  try {
-    const parsed = new URL(url);
-    return (
-      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
-      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
-    );
-  } catch {
-    return false;
-  }
+  const developmentOrigin = options.developmentOrigin ?? process.env.ELECTRON_RENDERER_URL;
+  return Boolean(developmentOrigin && url === developmentOrigin);
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -56,6 +54,9 @@ export interface WorkspaceIpcWindow {
 
 export interface WorkspaceIpcRegistrationOptions {
   readonly getWindow: () => WorkspaceIpcWindow | null;
+  readonly productionUrl?: string;
+  readonly development?: boolean;
+  readonly developmentOrigin?: string;
 }
 
 function trusted(
@@ -63,11 +64,9 @@ function trusted(
   options: WorkspaceIpcRegistrationOptions | undefined
 ): void {
   const url = event.senderFrame?.url ?? "";
-  if (!isTrustedWorkspaceSender(url)) {
-    throw new WorkspaceError("invalid-input", "工作区消息来源不受信任。");
+  if (!event.sender) {
+    throw new WorkspaceError("invalid-input", "工作区消息缺少发送者信息。");
   }
-  // Headless tests only provide senderFrame; real IPC always includes sender.
-  if (!event.sender) return;
   const owner = options?.getWindow();
   if (
     !owner ||
@@ -76,6 +75,9 @@ function trusted(
     event.senderFrame !== owner.webContents.mainFrame
   ) {
     throw new WorkspaceError("invalid-input", "工作区消息不是来自当前应用主窗口的主框架。");
+  }
+  if (!isTrustedWorkspaceSender(url, options)) {
+    throw new WorkspaceError("invalid-input", "工作区消息来源不受信任。");
   }
 }
 

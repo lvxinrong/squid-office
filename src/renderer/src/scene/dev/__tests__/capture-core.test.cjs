@@ -425,3 +425,75 @@ test("焦点：默认模式不得抢焦点，--headed 不校验", () => {
   );
   assert.doesNotThrow(() => validateFocus({ focused: true, appActive: true, headed: true }));
 });
+
+/** 一条干净的焦点轨迹：全程没聚焦，也没有焦点事件。 */
+function cleanTrace() {
+  return {
+    samples: [
+      { stage: "创建窗口后", focused: false, appActive: false, visible: false },
+      { stage: "页面加载完成", focused: false, appActive: false, visible: false },
+      { stage: "首次就绪", focused: false, appActive: false, visible: false },
+      { stage: "截图前", focused: false, appActive: false, visible: false },
+      { stage: "截图后", focused: false, appActive: false, visible: false }
+    ],
+    events: [{ type: "window-blur", atMs: 12 }]
+  };
+}
+
+test("焦点轨迹：全程未聚焦且没有焦点事件时通过", () => {
+  assert.doesNotThrow(() =>
+    validateFocus({ focused: false, appActive: false, headed: false, trace: cleanTrace() })
+  );
+});
+
+test("焦点轨迹：某个阶段采样到聚焦必须失败，并指出阶段", () => {
+  const trace = cleanTrace();
+  trace.samples[1] = { stage: "页面加载完成", focused: true, appActive: false, visible: false };
+  assert.throws(
+    () => validateFocus({ focused: false, appActive: false, headed: false, trace }),
+    /阶段「页面加载完成」窗口聚焦=true/
+  );
+});
+
+test("焦点轨迹：启动过程中应用在前台也必须失败", () => {
+  const trace = cleanTrace();
+  trace.samples[0] = { stage: "创建窗口后", focused: false, appActive: true, visible: false };
+  assert.throws(
+    () => validateFocus({ focused: false, appActive: false, headed: false, trace }),
+    /阶段「创建窗口后」.*应用在前台=true/
+  );
+});
+
+test("焦点轨迹：窗口 focus 事件必须失败", () => {
+  const trace = cleanTrace();
+  trace.events.push({ type: "window-focus", atMs: 480 });
+  assert.throws(
+    () => validateFocus({ focused: false, appActive: false, headed: false, trace }),
+    /窗口收到 focus 事件（\+480 毫秒）/
+  );
+});
+
+test("焦点轨迹：应用 browser-window-focus 与 activate 事件必须失败", () => {
+  const focusTrace = cleanTrace();
+  focusTrace.events.push({ type: "app-focus", atMs: 30 });
+  assert.throws(
+    () => validateFocus({ focused: false, appActive: false, headed: false, trace: focusTrace }),
+    /browser-window-focus/
+  );
+
+  const activateTrace = cleanTrace();
+  activateTrace.events.push({ type: "app-activate", atMs: 5 });
+  assert.throws(
+    () => validateFocus({ focused: false, appActive: false, headed: false, trace: activateTrace }),
+    /activate 事件/
+  );
+});
+
+test("焦点轨迹：--headed 不校验轨迹", () => {
+  const trace = cleanTrace();
+  trace.events.push({ type: "window-focus", atMs: 1 });
+  trace.samples[0] = { stage: "创建窗口后", focused: true, appActive: true, visible: true };
+  assert.doesNotThrow(() =>
+    validateFocus({ focused: true, appActive: true, headed: true, trace })
+  );
+});

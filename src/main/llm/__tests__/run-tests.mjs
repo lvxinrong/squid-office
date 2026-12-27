@@ -32,7 +32,9 @@ const testFiles = [
   "conversationManager.test.ts",
   "conversationUsage.test.ts",
   "conversationLifecycle.test.ts",
-  "conversationLifecycle.stress.test.ts"
+  "conversationLifecycle.stress.test.ts",
+  "conversationAbortReentrancy.test.ts",
+  "conversationListenerRejection.test.ts"
 ];
 
 const tempRoot = mkdtempSync(path.join(tmpdir(), "squid-office-llm-tests-"));

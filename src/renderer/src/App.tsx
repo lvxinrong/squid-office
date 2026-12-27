@@ -1,26 +1,42 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { EmployeeId } from "../../shared/world";
-import { EMPLOYEE_IDS } from "../../shared/world";
-import { ConversationPanel } from "./components/ConversationPanel";
+import "./styles/tingyu-desk.css";
+import { OfficeDesk } from "./components/OfficeDesk";
 import { OfficeStage } from "./components/OfficeStage";
-import { StatusBar } from "./components/StatusBar";
-import { createOfficeScene } from "./scene/createOfficeScene";
+import type { Controls } from "./scene/tingyu/studio";
+import { floors } from "./scene/tavern/floors";
+import { Visit } from "./scene/tavern/visit";
 import { createDemoWorld } from "./world/createDemoWorld";
 import { WorkspaceConversationController } from "./workspaces/conversationController";
 
 export default function App() {
+  const [controls, connect] = useState<Controls|null>(null);
+  const [visit] = useState(() => new Visit());
+  useSyncExternalStore(visit.subscribe, visit.read);
+  const [createOfficeScene] = useState(() => floors(visit, connect));
   const [world] = useState(() => createDemoWorld());
   const [workspaceConversation] = useState(
     () =>
       new WorkspaceConversationController({
-        gateway: window.squidOffice.workspaces
+        gateway: window.squidOffice?.workspaces
       })
   );
   const snapshot = useSyncExternalStore(world.subscribe, world.getSnapshot);
+  // Presentation only. Keep simulation profiles and the legacy capture fixture intact.
+  const panelWorld = useMemo(() => ({
+    ...snapshot,
+    employees: {
+      ...snapshot.employees,
+      assistant: { ...snapshot.employees.assistant, displayName: "知墨", title: "院长助理" }
+    }
+  }), [snapshot]);
   const workspaceSnapshot = useSyncExternalStore(
     workspaceConversation.subscribe,
     workspaceConversation.getSnapshot
   );
+  useEffect(() => {
+    controls?.interrupt();
+  }, [controls, workspaceSnapshot.activeWorkspace?.workspaceId]);
   const [activeEmployeeId, setActiveEmployeeId] =
     useState<EmployeeId>("assistant");
   const [collapsed, setCollapsed] = useState(false);
@@ -31,8 +47,9 @@ export default function App() {
     return () => world.stop();
   }, [world]);
 
+  const [restoreFailed, setRestoreFailed] = useState(false);
   useEffect(() => {
-    void workspaceConversation.restore();
+    if (window.squidOffice) void workspaceConversation.restore().catch(() => setRestoreFailed(true));
   }, [workspaceConversation]);
 
   useEffect(() => {
@@ -52,41 +69,26 @@ export default function App() {
     [workspaceConversation]
   );
 
-  const workingCount = EMPLOYEE_IDS.filter(
-    (id) => snapshot.employees[id].sessionState === "working"
-  ).length;
-
   return (
-    <main className="office-shell">
-      <StatusBar
-        instituteName={workspaceSnapshot.activeWorkspace?.displayName ?? "乌贼研究院"}
-        now={now}
-        workingCount={workingCount}
-        mode="demo"
+    <OfficeDesk
+      visit={visit}
+      controls={controls}
+      now={now}
+      world={panelWorld}
+      activeEmployeeId={activeEmployeeId}
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
+      onSelectEmployee={selectEmployee}
+      snapshot={window.squidOffice ? workspaceSnapshot : undefined}
+      restoreFailed={restoreFailed}
+      onSendMessage={sendWorkspaceMessage}
+    >
+      <OfficeStage
+        snapshot={snapshot}
+        selectedEmployeeId={activeEmployeeId}
+        onSelectEmployee={selectEmployee}
+        createScene={createOfficeScene}
       />
-      <div className="office-shell__body">
-        <div className="office-shell__stage">
-          <OfficeStage
-            snapshot={snapshot}
-            selectedEmployeeId={activeEmployeeId}
-            onSelectEmployee={selectEmployee}
-            createScene={createOfficeScene}
-          />
-        </div>
-        <ConversationPanel
-          key={workspaceSnapshot.activeWorkspace?.workspaceId ?? "root"}
-          world={snapshot}
-          activeEmployeeId={activeEmployeeId}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          onSelectEmployee={selectEmployee}
-          workspaceConversation={{
-            messages: workspaceSnapshot.messages,
-            busy: workspaceSnapshot.busy || !workspaceSnapshot.restored,
-            onSendMessage: sendWorkspaceMessage
-          }}
-        />
-      </div>
-    </main>
+    </OfficeDesk>
   );
 }
